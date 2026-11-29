@@ -1,0 +1,28 @@
+From 8a3411e4f5d5b3051f27b77196cce7e81217e473 Mon Sep 17 00:00:00 2001
+From: Evelyn <evelynt@lineageos.org>
+Date: Sun, 29 Nov 2026 10:11:50 -0330
+Subject: [PATCH] Track our own fork for 2017-04 ASB patching
+
+* external/libhevc
+
+Change-Id: I6b7c6502f95b6cf1f68a007e06d430f5ad7194a2
+---
+ default.xml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/default.xml b/default.xml
+index 241ad6f..aa45321 100644
+--- a/default.xml
++++ b/default.xml
+@@ -201,7 +201,7 @@
+   <project path="external/libcxxabi" name="platform/external/libcxxabi" groups="pdk" remote="aosp" />
+   <project path="external/libedit" name="platform/external/libedit" remote="aosp" />
+   <project path="external/libexif" name="platform/external/libexif" remote="aosp" />
+-  <project path="external/libhevc" name="platform/external/libhevc" remote="aosp" />
++  <project path="external/libhevc" name="LineageOS/android_external_libhevc" />
+   <project path="external/libgsm" name="platform/external/libgsm" groups="pdk" remote="aosp" />
+   <project path="external/liblzf" name="platform/external/liblzf" groups="pdk" remote="aosp" />
+   <project path="external/libmtp" name="platform/external/libmtp" groups="pdk-cw-fs" remote="aosp" />
+-- 
+2.56.1
+

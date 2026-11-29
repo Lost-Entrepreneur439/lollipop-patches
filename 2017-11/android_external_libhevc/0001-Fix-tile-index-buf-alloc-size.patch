@@ -1,0 +1,33 @@
+From 28db31a9d4de1ff8453d9989195097ae4e7c39a0 Mon Sep 17 00:00:00 2001
+From: Naveen Kumar P <naveenkumar.p@ittiam.com>
+Date: Thu, 31 Aug 2017 14:25:53 +0530
+Subject: [PATCH] Fix tile index buf alloc size
+
+Bug: 64893226
+
+Change-Id: Iec02f6a7b65804cc3daadf6e29d57a7ad955d517
+---
+ decoder/ihevcd_api.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/decoder/ihevcd_api.c b/decoder/ihevcd_api.c
+index 5032cf0..b31e2ec 100644
+--- a/decoder/ihevcd_api.c
++++ b/decoder/ihevcd_api.c
+@@ -2283,10 +2283,10 @@ WORD32 ihevcd_fill_num_mem_rec(void *pv_api_ip, void *pv_api_op)
+     {
+         WORD32 size = 0;
+         /* Max CTBs in a row */
+-        size  = max_wd_luma / MIN_CTB_SIZE + 2 /* Top row and bottom row extra. This ensures accessing left,top in first row
+-                                                  and right in last row will not result in invalid access*/;
++	size  = max_wd_luma / MIN_CTB_SIZE;
+         /* Max CTBs in a column */
+-        size *= max_ht_luma / MIN_CTB_SIZE;
++	size *= (max_ht_luma / MIN_CTB_SIZE + 2) /* Top row and bottom row extra. This ensures accessing left,top in first row
++	                                          and right in last row will not result in invalid access*/;
+ 
+         size *= sizeof(UWORD16);
+         ps_mem_rec->u4_mem_size = size;
+-- 
+2.56.1
+

@@ -1,0 +1,35 @@
+From 8d241f9210aaebe7456abb2330a803f20cc155a9 Mon Sep 17 00:00:00 2001
+From: Andy Hung <hunga@google.com>
+Date: Tue, 16 May 2017 15:30:17 -0700
+Subject: [PATCH] Equalizer: Check value size for get preset name
+
+Test: see CTS testAllEffectsEqualizer_CVE_2017_0401
+Bug: 37536407
+Change-Id: Ifa515dea10c9293022b7d0971d097f0bd727ac6c
+(cherry picked from commit 8cf151a63177247a370ecdef6f2e1ec0b80901d5)
+CVE-2017-0767
+---
+ post_proc/equalizer.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/post_proc/equalizer.c b/post_proc/equalizer.c
+index 02e8a51..6365745 100644
+--- a/post_proc/equalizer.c
++++ b/post_proc/equalizer.c
+@@ -317,6 +317,13 @@ int equalizer_get_parameter(effect_context_t *context, effect_param_t *p,
+                 }
+                 break;
+         }
++
++        if (p->vsize < 1) {
++            p->status = -EINVAL;
++            android_errorWriteLog(0x534e4554, "37536407");
++            break;
++        }
++
+         name = (char *)value;
+         strlcpy(name, equalizer_get_preset_name(eq_ctxt, param2), p->vsize - 1);
+         name[p->vsize - 1] = 0;
+-- 
+2.56.1
+

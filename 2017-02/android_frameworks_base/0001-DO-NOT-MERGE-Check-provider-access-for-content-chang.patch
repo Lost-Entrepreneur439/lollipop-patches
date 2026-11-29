@@ -1,0 +1,176 @@
+From 271660f09baf721129d43fff89bae64ebdd62d4e Mon Sep 17 00:00:00 2001
+From: Jeff Sharkey <jsharkey@android.com>
+Date: Wed, 16 Nov 2016 17:22:48 -0700
+Subject: [PATCH] DO NOT MERGE: Check provider access for content changes.
+
+For an app to either send or receive content change notifications,
+require that they have some level of access to the underlying
+provider.
+
+Without these checks, a malicious app could sniff sensitive user data
+from the notifications of otherwise private providers.
+
+Test: builds, boots, PoC app now fails
+Bug: 32555637
+Change-Id: If2dcd45cb0a9f1fb3b93e39fc7b8ae9c34c2fdef
+(cherry picked from commit c813f5dae231bd8f01864227c5dba10d43a89249)
+---
+ .../android/app/ActivityManagerInternal.java  |  6 ++
+ .../server/am/ActivityManagerService.java     | 56 +++++++++++++++++++
+ .../server/content/ContentService.java        | 28 ++++++++++
+ 3 files changed, 90 insertions(+)
+
+diff --git a/core/java/android/app/ActivityManagerInternal.java b/core/java/android/app/ActivityManagerInternal.java
+index d56dc1e0..1d23c8ac 100644
+--- a/core/java/android/app/ActivityManagerInternal.java
++++ b/core/java/android/app/ActivityManagerInternal.java
+@@ -22,6 +22,12 @@ package android.app;
+  * @hide Only for use within the system server.
+  */
+ public abstract class ActivityManagerInternal {
++
++    /**
++     * Verify that calling app has access to the given provider.
++     */
++    public abstract String checkContentProviderAccess(String authority, int userId);
++
+     // Called by the power manager.
+     public abstract void onWakefulnessChanged(int wakefulness);
+ 
+diff --git a/services/core/java/com/android/server/am/ActivityManagerService.java b/services/core/java/com/android/server/am/ActivityManagerService.java
+index 0bd6a61c..568ce0d6 100644
+--- a/services/core/java/com/android/server/am/ActivityManagerService.java
++++ b/services/core/java/com/android/server/am/ActivityManagerService.java
+@@ -9198,6 +9198,57 @@ public final class ActivityManagerService extends ActivityManagerNative
+         return providers;
+     }
+ 
++    /**
++     * Check if the calling UID has a possible chance at accessing the provider
++     * at the given authority and user.
++     */
++    public String checkContentProviderAccess(String authority, int userId) {
++        // Lollipop backport note: the system process (and root) always passes
++        // checkContentProviderPermissionLocked() anyway, so bail out before taking any
++        // locks. On L, SettingsProvider runs inside system_server and calls notifyChange()
++        // synchronously on the writer's thread, which frequently already holds another
++        // service's lock (power, window, input, ...). Taking the AM lock here from such a
++        // thread inverts the usual lock order and deadlocks system_server.
++        final int callingUid = Binder.getCallingUid();
++        final int callingAppId = UserHandle.getAppId(callingUid);
++        if (callingAppId == Process.SYSTEM_UID || callingAppId == Process.ROOT_UID
++                || Binder.getCallingPid() == MY_PID) {
++            return null;
++        }
++
++        if (userId == UserHandle.USER_ALL) {
++            mContext.enforceCallingOrSelfPermission(
++                    Manifest.permission.INTERACT_ACROSS_USERS_FULL, TAG);
++            userId = UserHandle.getCallingUserId();
++        }
++
++        ProviderInfo cpi = null;
++        try {
++            cpi = AppGlobals.getPackageManager().resolveContentProvider(authority,
++                    STOCK_PM_FLAGS | PackageManager.GET_URI_PERMISSION_PATTERNS,
++                    userId);
++        } catch (RemoteException ignored) {
++        }
++        if (cpi == null) {
++            // TODO: make this an outright failure in a future platform release;
++            // until then anonymous content notifications are unprotected
++            //return "Failed to find provider " + authority + " for user " + userId;
++            return null;
++        }
++
++        ProcessRecord r = null;
++        synchronized (mPidsSelfLocked) {
++            r = mPidsSelfLocked.get(Binder.getCallingPid());
++        }
++        if (r == null) {
++            return "Failed to find PID " + Binder.getCallingPid();
++        }
++
++        synchronized (this) {
++            return checkContentProviderPermissionLocked(cpi, r, userId, true);
++        }
++    }
++
+     /**
+      * Check if {@link ProcessRecord} has a possible chance at accessing the
+      * given {@link ProviderInfo}. Final permission checking is always done
+@@ -20004,6 +20055,11 @@ public final class ActivityManagerService extends ActivityManagerNative
+     }
+ 
+     private final class LocalService extends ActivityManagerInternal {
++        @Override
++        public String checkContentProviderAccess(String authority, int userId) {
++            return ActivityManagerService.this.checkContentProviderAccess(authority, userId);
++        }
++
+         @Override
+         public void onWakefulnessChanged(int wakefulness) {
+             ActivityManagerService.this.onWakefulnessChanged(wakefulness);
+diff --git a/services/core/java/com/android/server/content/ContentService.java b/services/core/java/com/android/server/content/ContentService.java
+index 076e0053..a1857933 100644
+--- a/services/core/java/com/android/server/content/ContentService.java
++++ b/services/core/java/com/android/server/content/ContentService.java
+@@ -19,6 +19,7 @@ package com.android.server.content;
+ import android.Manifest;
+ import android.accounts.Account;
+ import android.app.ActivityManager;
++import android.app.ActivityManagerInternal;
+ import android.content.ComponentName;
+ import android.content.ContentResolver;
+ import android.content.Context;
+@@ -46,6 +47,8 @@ import android.util.Log;
+ import android.util.Slog;
+ import android.util.SparseIntArray;
+ 
++import com.android.server.LocalServices;
++
+ import java.io.FileDescriptor;
+ import java.io.PrintWriter;
+ import java.security.InvalidParameterException;
+@@ -185,6 +188,19 @@ public final class ContentService extends IContentService.Stub {
+             }
+         }
+ 
++        // Ensure that the caller has some level of access to the underlying provider.
++        // Cross-user access has already been verified above, so USER_ALL is checked
++        // against the caller's own user.
++        final String msg = LocalServices.getService(ActivityManagerInternal.class)
++                .checkContentProviderAccess(uri.getAuthority(),
++                        userHandle == UserHandle.USER_ALL
++                                ? UserHandle.getCallingUserId() : userHandle);
++        if (msg != null) {
++            Log.w(TAG, "Ignoring content changes for " + uri + " from "
++                    + Binder.getCallingUid() + ": " + msg);
++            return;
++        }
++
+         synchronized (mRootNode) {
+             mRootNode.addObserverLocked(uri, observer, notifyForDescendants, mRootNode,
+                     Binder.getCallingUid(), Binder.getCallingPid(), userHandle);
+@@ -241,6 +257,18 @@ public final class ContentService extends IContentService.Stub {
+         }
+ 
+         final int uid = Binder.getCallingUid();
++
++        // Ensure that the caller has some level of access to the underlying provider.
++        // Cross-user access has already been verified above, so USER_ALL is checked
++        // against the caller's own user.
++        final String msg = LocalServices.getService(ActivityManagerInternal.class)
++                .checkContentProviderAccess(uri.getAuthority(),
++                        userHandle == UserHandle.USER_ALL ? callingUserHandle : userHandle);
++        if (msg != null) {
++            Log.w(TAG, "Ignoring notify for " + uri + " from " + uid + ": " + msg);
++            return;
++        }
++
+         // This makes it so that future permission checks will be in the context of this
+         // process rather than the caller's process. We will restore this before returning.
+         long identityToken = clearCallingIdentity();
+-- 
+2.56.1
+

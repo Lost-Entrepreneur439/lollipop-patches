@@ -1,0 +1,48 @@
+From 5b7b38b5efe5461ab96224866d3aa0e49b726f9c Mon Sep 17 00:00:00 2001
+From: Marco Nelissen <marcone@google.com>
+Date: Fri, 2 Jun 2017 12:16:44 -0700
+Subject: [PATCH] Close connection before retrying
+
+Otherwise the (CTS) server might run out of connections.
+Bug: 38391487
+Bug: 22771132
+Test: build, run CTS, stream music
+
+Change-Id: I92c782a6799ab36eec8df3f7c3217bea667b838a
+(cherry picked from commit 46132afee7783665ae12538edd024770dbd93ecb)
+---
+ media/java/android/media/MediaHTTPConnection.java | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/media/java/android/media/MediaHTTPConnection.java b/media/java/android/media/MediaHTTPConnection.java
+index b90de983..31e852f4 100644
+--- a/media/java/android/media/MediaHTTPConnection.java
++++ b/media/java/android/media/MediaHTTPConnection.java
+@@ -147,7 +147,13 @@ public class MediaHTTPConnection extends IMediaHTTPConnection.Stub {
+ 
+     private void teardownConnection() {
+         if (mConnection != null) {
+-            mInputStream = null;
++            if (mInputStream != null) {
++                try {
++                    mInputStream.close();
++                } catch (IOException e) {
++                }
++                mInputStream = null;
++            }
+ 
+             mConnection.disconnect();
+             mConnection = null;
+@@ -317,8 +323,7 @@ public class MediaHTTPConnection extends IMediaHTTPConnection.Stub {
+             mCurrentOffset = offset;
+         } catch (IOException e) {
+             mTotalSize = -1;
+-            mInputStream = null;
+-            mConnection = null;
++            teardownConnection();
+             mCurrentOffset = -1;
+ 
+             throw e;
+-- 
+2.56.1
+

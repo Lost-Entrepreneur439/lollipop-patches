@@ -1,0 +1,51 @@
+From cc2c888cd2a14b4943060adcc2e67a96b9fce581 Mon Sep 17 00:00:00 2001
+From: "Brian C. Young" <bcyoung@google.com>
+Date: Wed, 5 Apr 2017 09:31:12 -0700
+Subject: [PATCH 3/6] DO NOT MERGE: Use correct limit for port values
+
+no upstream report yet, add it here when we have it
+issue found & patch by nmehta@
+
+Bug: 36555370
+Change-Id: Ibf1efea554b95f514e23e939363d608021de4614
+(cherry picked from commit b62884fb49fe92081e414966d9b5fe58250ae53c)
+---
+ uri.c | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/uri.c b/uri.c
+index 4ab0ce2..d7548e9 100644
+--- a/uri.c
++++ b/uri.c
+@@ -12,6 +12,7 @@
+ #include "libxml.h"
+ 
+ #include <string.h>
++#include <limits.h>
+ 
+ #include <libxml/xmlmemory.h>
+ #include <libxml/uri.h>
+@@ -325,15 +326,15 @@ static int
+ xmlParse3986Port(xmlURIPtr uri, const char **str)
+ {
+     const char *cur = *str;
+-
++    unsigned port = 0; /* unsigned for defined overflow behavior */
+     if (ISA_DIGIT(cur)) {
+-	if (uri != NULL)
+-	    uri->port = 0;
+ 	while (ISA_DIGIT(cur)) {
+-	    if (uri != NULL)
+-		uri->port = uri->port * 10 + (*cur - '0');
++	    port = port * 10 + (*cur - '0');
++
+ 	    cur++;
+ 	}
++	if (uri != NULL)
++	    uri->port = port & USHRT_MAX; /* port value modulo INT_MAX+1 */
+ 	*str = cur;
+ 	return(0);
+     }
+-- 
+2.56.1
+

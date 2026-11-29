@@ -1,0 +1,88 @@
+From 9c4df8209037f541df03c79bb5ad843d1571f11a Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Tue, 27 Jun 2017 20:41:56 +0200
+Subject: [PATCH 4/5] Android settings class instead of CMSettings class f.
+ PrivacyGuard (Using CMSettings did not switch on PG properly)
+
+Change-Id: I6c33d9d22e7fbaf9385db372f0931c117aca2cba
+---
+ res/layout/setup_cyanogen_services.xml        |  3 ++-
+ .../setup/CyanogenSettingsPage.java           | 22 +++++++++++++------
+ 2 files changed, 17 insertions(+), 8 deletions(-)
+
+diff --git a/res/layout/setup_cyanogen_services.xml b/res/layout/setup_cyanogen_services.xml
+index c521f0d..7e72ccc 100644
+--- a/res/layout/setup_cyanogen_services.xml
++++ b/res/layout/setup_cyanogen_services.xml
+@@ -107,7 +107,7 @@
+                         android:layout_gravity="top"
+                         android:layout_marginTop="5dp"
+                         android:duplicateParentState="true"
+-                        android:clickable="false" />
++                        android:clickable="false"/>
+ 
+                     <TextView
+                         android:id="@+id/privacy_guard_summary"
+@@ -121,6 +121,7 @@
+                         android:layout_marginRight="@dimen/location_text_margin_right"
+                         android:paddingBottom="@dimen/content_margin_bottom"
+                         android:text="@string/services_os_privacy_guard"/>
++
+                 </LinearLayout>
+ 
+                 <!-- Whether or not to enable default theme -->
+diff --git a/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java b/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java
+index b14edc8..df051c4 100644
+--- a/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java
++++ b/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java
+@@ -146,9 +146,9 @@ public class CyanogenSettingsPage extends SetupPage {
+             }
+         });
+         handleEnableMetrics();
+-        handlePrivacyGuard();
+         handleDefaultThemeSetup();
+         handleDefaultLockscreenSetup();
++        handlePrivacyGuard();
+     }
+ 
+     private void handleEnableMetrics() {
+@@ -175,10 +175,10 @@ public class CyanogenSettingsPage extends SetupPage {
+     }
+ 
+     private void handlePrivacyGuard() {
+-        Bundle mPrivacyData = getData();
+-        if (mPrivacyData != null && mPrivacyData.containsKey(KEY_PRIVACY_GUARD)) {
+-            CMSettings.Secure.putInt(mContext.getContentResolver(), KEY_PRIVACY_GUARD,
+-                    mPrivacyData.getBoolean(KEY_PRIVACY_GUARD) ? 1 : 0);
++        Bundle privacyData = getData();
++        if (privacyData != null && privacyData.containsKey(KEY_PRIVACY_GUARD)) {
++            Settings.Secure.putInt(mContext.getContentResolver(), KEY_PRIVACY_GUARD,
++                    privacyData.getBoolean(KEY_PRIVACY_GUARD) ? 1 : 0); 
+         }
+     }
+ 
+@@ -353,11 +353,19 @@ public class CyanogenSettingsPage extends SetupPage {
+         public void onResume() {
+             super.onResume();
+             updateDisableNavkeysOption();
+-            updateMetricsOption();
+             updateThemeOption();
++            updatePrivacyGuardOption();
+         }
+ 
+-        private void updateMetricsOption() {
++        private void updatePrivacyGuardOption() {
++            final Bundle myPageBundle = mPage.getData();
++            boolean enabled = CMSettings.Secure.getInt(getActivity().getContentResolver(),
++                              KEY_PRIVACY_GUARD, 0) != 0;
++            boolean checked = myPageBundle.containsKey(KEY_PRIVACY_GUARD) ?
++                              myPageBundle.getBoolean(KEY_PRIVACY_GUARD) :
++                              enabled;
++            mPrivacyGuard.setChecked(checked);
++            myPageBundle.putBoolean(KEY_PRIVACY_GUARD, checked);
+         }
+ 
+         private void updateThemeOption() {
+-- 
+2.56.1
+

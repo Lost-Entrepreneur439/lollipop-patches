@@ -1,0 +1,62 @@
+From 50b873625e3033d905ca9325f0cf178bfc02d346 Mon Sep 17 00:00:00 2001
+From: Jeff Sharkey <jsharkey@android.com>
+Date: Mon, 12 Jun 2017 17:33:07 -0600
+Subject: [PATCH] DO NOT MERGE. KEY_INTENT shouldn't grant permissions.
+
+KEY_INTENT has no business granting any Uri permissions, so remove
+any grant flags that malicious apps may have tried sneaking in.
+
+Also fix ordering bug in general-purpose security check that was
+allowing FLAG_GRANT_PERSISTABLE to bypass it.
+
+Test: builds, boots
+Bug: 32990341, 32879915
+Change-Id: I657455a770c81f045ccce6abbd2291407a1cfb42
+(cherry picked from commit d722e780bac7685e8a012b5f479eba8c348c3c53)
+---
+ .../server/accounts/AccountManagerService.java      |  4 ++++
+ .../android/server/am/ActivityManagerService.java   | 13 +++++++++++++
+ 2 files changed, 17 insertions(+)
+
+diff --git a/services/core/java/com/android/server/accounts/AccountManagerService.java b/services/core/java/com/android/server/accounts/AccountManagerService.java
+index e52b2bfd..6cb173e4 100644
+--- a/services/core/java/com/android/server/accounts/AccountManagerService.java
++++ b/services/core/java/com/android/server/accounts/AccountManagerService.java
+@@ -2594,6 +2594,10 @@ public class AccountManagerService
+             Intent intent = null;
+             if (result != null
+                     && (intent = result.getParcelable(AccountManager.KEY_INTENT)) != null) {
++                intent.setFlags(intent.getFlags() & ~(Intent.FLAG_GRANT_READ_URI_PERMISSION
++                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
++                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
++                        | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION));
+                 /*
+                  * The Authenticator API allows third party authenticators to
+                  * supply arbitrary intents to other apps that they can run,
+diff --git a/services/core/java/com/android/server/am/ActivityManagerService.java b/services/core/java/com/android/server/am/ActivityManagerService.java
+index 568ce0d6..b63f71ab 100644
+--- a/services/core/java/com/android/server/am/ActivityManagerService.java
++++ b/services/core/java/com/android/server/am/ActivityManagerService.java
+@@ -7358,6 +7358,19 @@ public final class ActivityManagerService extends ActivityManagerNative
+             return -1;
+         }
+ 
++        // Bail early if system is trying to hand out permissions directly; it
++        // must always grant permissions on behalf of someone explicit.
++        final int callingAppId = UserHandle.getAppId(callingUid);
++        if ((callingAppId == Process.SYSTEM_UID) || (callingAppId == Process.ROOT_UID)) {
++            if ("com.android.settings.files".equals(grantUri.uri.getAuthority())) {
++                // Exempted authority for cropping user photos in Settings app
++            } else {
++                Slog.w(TAG, "For security reasons, the system cannot issue a Uri permission"
++                        + " grant to " + grantUri + "; use startActivityAsCaller() instead");
++                return -1;
++            }
++        }
++
+         final String authority = grantUri.uri.getAuthority();
+         final ProviderInfo pi = getProviderInfoLocked(authority, grantUri.sourceUserId);
+         if (pi == null) {
+-- 
+2.56.1
+

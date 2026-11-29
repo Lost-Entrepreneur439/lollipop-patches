@@ -1,0 +1,38 @@
+From 3a0147c95b2029391237b850dd6e4ac74ceeb843 Mon Sep 17 00:00:00 2001
+From: The Android Open Source Project <initial-contribution@android.com>
+Date: Wed, 13 Sep 2017 10:05:51 -0700
+Subject: [PATCH] Remove external/jhead and external/libgdx
+
+Change-Id: I0510e2e7da4662da16b9ca4918060a76905f6c65
+---
+ default.xml | 1 -
+ qrd.xml     | 1 -
+ 2 files changed, 2 deletions(-)
+
+diff --git a/default.xml b/default.xml
+index 27af682..2dbb670 100644
+--- a/default.xml
++++ b/default.xml
+@@ -181,7 +181,6 @@
+   <project path="external/javassist" name="platform/external/javassist" groups="pdk-cw-fs" remote="aosp" />
+   <project path="external/jdiff" name="platform/external/jdiff" groups="pdk-cw-fs" remote="aosp" />
+   <project path="external/jemalloc" name="platform/external/jemalloc" groups="pdk" remote="aosp" />
+-  <project path="external/jhead" name="LineageOS/android_external_jhead" groups="pdk" />
+   <project path="external/jline" name="platform/external/jline" groups="notdefault,tradefed" remote="aosp" />
+   <project path="external/jmdns" name="platform/external/jmdns" groups="pdk-cw-fs" remote="aosp" />
+   <project path="external/jpeg" name="LineageOS/android_external_jpeg" groups="pdk" />
+diff --git a/qrd.xml b/qrd.xml
+index dd3d1d6..6328a2c 100644
+--- a/qrd.xml
++++ b/qrd.xml
+@@ -177,7 +177,6 @@
+   <project groups="pdk-cw-fs" name="platform/external/javassist" path="external/javassist" revision="9566207cff5871c672fac1f0d4332d93292036d7" upstream="LA.BR.1.2.3"/>
+   <project groups="pdk-cw-fs" name="platform/external/jdiff" path="external/jdiff" revision="e4694302d6a3786c64d954e0b3cf42786283bd3c" upstream="LA.BR.1.2.3"/>
+   <project name="platform/external/jemalloc" path="external/jemalloc" revision="2e8dbdb8c5dcf136b32db3d784f130c1312aef2d" upstream="LA.BR.1.2.3"/>
+-  <project groups="pdk" name="platform/external/jhead" path="external/jhead" revision="afe9f55ee6ba3eaee02e7b13809a534ebe98d34a" upstream="LA.BR.1.2.3"/>
+   <project groups="pdk-cw-fs" name="platform/external/jline" path="external/jline" revision="cad954e739ba001fe3531c31202a7d726c00357e" upstream="LA.BR.1.2.3"/>
+   <project groups="pdk-cw-fs" name="platform/external/jmdns" path="external/jmdns" revision="f4eb7466d5c09098f9dc54137ed3235e3c43fc9f" upstream="LA.BR.1.2.3"/>
+   <project groups="pdk" name="platform/external/jpeg" path="external/jpeg" revision="a850be2c55d96d90e285967d8e67841a3a278a7d" upstream="LA.BR.1.2.3"/>
+-- 
+2.56.1
+

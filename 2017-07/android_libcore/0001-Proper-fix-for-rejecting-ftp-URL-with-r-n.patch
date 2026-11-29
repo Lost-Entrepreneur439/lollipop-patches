@@ -1,0 +1,134 @@
+From 46d048f4736ada21f34165bdeec6cf20b3650afd Mon Sep 17 00:00:00 2001
+From: Przemyslaw Szczepaniak <pszczepaniak@google.com>
+Date: Mon, 24 Apr 2017 15:46:40 +0100
+Subject: [PATCH] Proper fix for rejecting ftp URL with /r/n.
+
+This change superseedes previous (broken) attempt and is based
+on openJdk change:
+
+changeset:   17022:ada6fcb7cfd1
+user:        vtewari
+date:        Fri Feb 10 10:11:10 2017 +0530
+summary:     8170222: Better transfers of files
+
+Tests rewrite taken from tobiast@ fix in http://ag/2141666.
+Altered to not check for the case with username and no password
+(because in current code this results in NPE, not sure if expected,
+will check further) and removed the case with only '\r' in it, which
+is not handled by openJdk fix, but shouldn't cause issues.
+
+Test: FtpURLConnectionTest
+Bug: 35784677
+Change-Id: Ifdf6ebca362d1a5836d32b6f9663eff6c0c8f6ac
+Merged-In: I02c4b9194d395f901ef1e8e6154e06add25b51c9
+(cherry picked from commit 382a4d3fa486b844f4fd42c16ee41d9a38ba52f0)
+---
+ .../libcore/net/url/FtpURLConnection.java     | 23 +++++++
+ .../libcore/net/url/FtpURLConnectionTest.java | 60 +++++++++++++++++++
+ 2 files changed, 83 insertions(+)
+ create mode 100644 luni/src/test/java/libcore/net/url/FtpURLConnectionTest.java
+
+diff --git a/luni/src/main/java/libcore/net/url/FtpURLConnection.java b/luni/src/main/java/libcore/net/url/FtpURLConnection.java
+index 7594c3a..97449f3 100644
+--- a/luni/src/main/java/libcore/net/url/FtpURLConnection.java
++++ b/luni/src/main/java/libcore/net/url/FtpURLConnection.java
+@@ -496,7 +496,30 @@ public class FtpURLConnection extends URLConnection {
+         }
+     }
+ 
++    // @VisibleForTesting
++    public static void validateCommand(String command) throws IOException {
++        final int terminatorIdx = command.length() - 2;
++
++        // First check that the command is terminated correctly, it must
++        // always end with '<CR><LF>'.
++        if (terminatorIdx < 0 ||
++            command.charAt(terminatorIdx) != '\r' ||
++            command.charAt(terminatorIdx + 1) != '\n') {
++            throw new IOException("Command terminated incorrectly");
++        }
++
++        // Then check that there are no <CR><LF> characters elsewhere in the
++        // command.
++        //
++        // NOTE: If we're being really pedantic, we'll need to check that this
++        // is the lower half of ASCII as well.
++        if (command.indexOf('\r') < terminatorIdx || command.indexOf('\n') < terminatorIdx) {
++            throw new IOException("Invalid character in command");
++        }
++    }
++
+     private void write(String command) throws IOException {
++        validateCommand(command);
+         ctrlOutput.write(command.getBytes(StandardCharsets.ISO_8859_1));
+     }
+ }
+diff --git a/luni/src/test/java/libcore/net/url/FtpURLConnectionTest.java b/luni/src/test/java/libcore/net/url/FtpURLConnectionTest.java
+new file mode 100644
+index 0000000..e2c24eb
+--- /dev/null
++++ b/luni/src/test/java/libcore/net/url/FtpURLConnectionTest.java
+@@ -0,0 +1,60 @@
++/*
++ * Copyright (C) 2017 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package libcore.net.url;
++
++import java.io.IOException;
++
++import junit.framework.TestCase;
++
++import libcore.net.url.FtpURLConnection;
++
++public class FtpURLConnectionTest extends TestCase {
++    public void testValidateCommand() throws Exception {
++        FtpURLConnection.validateCommand("\r\n");
++        FtpURLConnection.validateCommand("USER foo\r\n");
++
++        try {
++            FtpURLConnection.validateCommand("\r");
++            fail();
++        } catch (IOException expected) {
++        }
++
++        try {
++            FtpURLConnection.validateCommand("\n");
++            fail();
++        } catch (IOException expected) {
++        }
++
++        try {
++            FtpURLConnection.validateCommand("USER foo\rbar\r\n");
++            fail();
++        } catch (IOException expected) {
++        }
++
++        try {
++            FtpURLConnection.validateCommand("USER foo\nbar\r\n");
++            fail();
++        } catch (IOException expected) {
++        }
++
++        try {
++            FtpURLConnection.validateCommand("USER foo\r\nbar\r\n");
++            fail();
++        } catch (IOException expected) {
++        }
++    }
++}
+-- 
+2.56.1
+

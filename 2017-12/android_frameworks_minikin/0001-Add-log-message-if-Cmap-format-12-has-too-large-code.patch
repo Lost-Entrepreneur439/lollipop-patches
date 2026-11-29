@@ -1,0 +1,48 @@
+From 174ec35b1100c99d5c6dc7aa3c359108a93af245 Mon Sep 17 00:00:00 2001
+From: Seigo Nonaka <nona@google.com>
+Date: Wed, 20 Sep 2017 17:09:08 -0700
+Subject: [PATCH] Add log message if Cmap format 12 has too large code point. -
+ DO NOT MERGE
+
+Bug: 62134807
+Test: N/A
+Change-Id: Id674b6e462a3c41bc7ff3cfd4c3bf7fe1ac96054
+(cherry picked from commit c895d9ffd672c7bd3b1f3507738680bdd48eb477)
+---
+ libs/minikin/CmapCoverage.cpp | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/libs/minikin/CmapCoverage.cpp b/libs/minikin/CmapCoverage.cpp
+index 5e51370..c3f4111 100644
+--- a/libs/minikin/CmapCoverage.cpp
++++ b/libs/minikin/CmapCoverage.cpp
+@@ -121,6 +121,7 @@ static bool getCoverageFormat4(vector<uint32_t>& coverage, const uint8_t* data,
+ 
+ // Get the coverage information out of a Format 12 subtable, storing it in the coverage vector
+ static bool getCoverageFormat12(vector<uint32_t>& coverage, const uint8_t* data, size_t size) {
++    const uint32_t MAX_UNICODE_CODE_POINT = 0x10FFFF;
+     const size_t kNGroupsOffset = 12;
+     const size_t kFirstGroupOffset = 16;
+     const size_t kGroupSize = 12;
+@@ -145,6 +146,18 @@ static bool getCoverageFormat12(vector<uint32_t>& coverage, const uint8_t* data,
+             android_errorWriteLog(0x534e4554, "26413177");
+             return false;
+         }
++
++        // No need to read outside of Unicode code point range.
++        if (start > MAX_UNICODE_CODE_POINT) {
++            return true;
++        }
++        if (end > MAX_UNICODE_CODE_POINT) {
++            // file is inclusive, vector is exclusive
++            if (end == 0xFFFFFFFF) {
++                android_errorWriteLog(0x534e4554, "62134807");
++            }
++            return addRange(coverage, start, MAX_UNICODE_CODE_POINT + 1);
++        }
+         if (!addRange(coverage, start, end + 1)) {  // file is inclusive, vector is exclusive
+             return false;
+         }
+-- 
+2.56.1
+

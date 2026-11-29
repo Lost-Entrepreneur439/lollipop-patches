@@ -1,0 +1,353 @@
+From 043c419c3e1a41f05bf05dfb54f80496ffdbc3db Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Mon, 26 Jun 2017 00:31:27 +0200
+Subject: [PATCH 3/5] Replace 'CM Tracking' opt out with 'Privacy Guard'
+ checkbox Besides Cyngn not anymore there to actively track stats, it is not a
+ good idea to even offer such an option. The current CM stats tracking
+ checkbox is replaced by an option to enable the 'Privacy Guard' (as state of
+ the art in LineageOS) Translations for DE, ES, FR, IT, PL, RU, ZH copied from
+ LOS
+
+Change-Id: I3c9ceb5871e092b17bd92705f4f748c438d8937e
+---
+ res/layout/setup_cyanogen_services.xml        | 29 ++-----
+ res/values-de/strings.xml                     |  2 +
+ res/values-es/strings.xml                     |  2 +
+ res/values-fr/strings.xml                     |  2 +
+ res/values-it/strings.xml                     |  2 +
+ res/values-pl/strings.xml                     |  2 +
+ res/values-ru/strings.xml                     |  2 +
+ res/values-zh-rCN/strings.xml                 |  2 +
+ res/values/strings.xml                        |  3 +
+ .../setup/CyanogenSettingsPage.java           | 76 ++++++++-----------
+ 10 files changed, 55 insertions(+), 67 deletions(-)
+
+diff --git a/res/layout/setup_cyanogen_services.xml b/res/layout/setup_cyanogen_services.xml
+index 3ab26c7..c521f0d 100644
+--- a/res/layout/setup_cyanogen_services.xml
++++ b/res/layout/setup_cyanogen_services.xml
+@@ -37,19 +37,6 @@
+                 android:layout_height="match_parent"
+                 style="@style/PageContent">
+ 
+-                <!-- The caption about privacy policy -->
+-                <TextView
+-                    android:id="@+id/privacy_policy"
+-                    android:layout_width="match_parent"
+-                    android:layout_height="wrap_content"
+-                    android:textSize="15sp"
+-                    android:layout_marginBottom="@dimen/summary_margin_bottom"
+-                    android:paddingLeft="@dimen/content_margin_left"
+-                    android:paddingRight="@dimen/content_margin_right"
+-                    style="@style/PageSummaryText"
+-                    android:text="@string/services_explanation"
+-                    android:clickable="true"/>
+-
+                 <LinearLayout
+                     android:id="@+id/killswitch"
+                     android:orientation="horizontal"
+@@ -102,9 +89,9 @@
+ 
+                 </LinearLayout>
+ 
+-                <!-- Whether or not to enable metrics -->
++                <!-- Privacy Guard -->
+                 <LinearLayout
+-                    android:id="@+id/metrics"
++                    android:id="@+id/privacy_guard"
+                     android:orientation="horizontal"
+                     android:layout_width="match_parent"
+                     android:layout_height="wrap_content"
+@@ -113,18 +100,17 @@
+                     android:background="?android:attr/selectableItemBackground"
+                     android:clickable="true">
+ 
+-
+                     <CheckBox
+-                        android:id="@+id/enable_metrics_checkbox"
++                        android:id="@+id/privacy_guard_checkbox"
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+                         android:layout_gravity="top"
+                         android:layout_marginTop="5dp"
+                         android:duplicateParentState="true"
+-                        android:clickable="false"/>
++                        android:clickable="false" />
+ 
+                     <TextView
+-                        android:id="@+id/enable_metrics_summary"
++                        android:id="@+id/privacy_guard_summary"
+                         android:layout_width="0px"
+                         android:layout_height="wrap_content"
+                         android:layout_weight="1"
+@@ -134,8 +120,7 @@
+                         android:layout_marginLeft="@dimen/location_text_margin_left"
+                         android:layout_marginRight="@dimen/location_text_margin_right"
+                         android:paddingBottom="@dimen/content_margin_bottom"
+-                        android:text="@string/services_metrics_label"/>
+-
++                        android:text="@string/services_os_privacy_guard"/>
+                 </LinearLayout>
+ 
+                 <!-- Whether or not to enable default theme -->
+@@ -212,4 +197,4 @@
+             </LinearLayout>
+         </ScrollView>
+     </FrameLayout>
+-</LinearLayout>
+\ No newline at end of file
++</LinearLayout>
+diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
+index 285afcb..1974d89 100644
+--- a/res/values-de/strings.xml
++++ b/res/values-de/strings.xml
+@@ -78,4 +78,6 @@
+   <string name="fingerprint_setup_backup_lock_method">Einrichtung einer sekundären Methode zum Entsperren</string>
+   <string name="fingerprint_setup_add_fingerprint">Fügen Sie Ihren Fingerabdruck hinzu.</string>
+   <string name="fingerprint_setup_screen_lock_setup">Die Bildschirmsperre einrichten</string>
++  <!-- Privacy Guard DE -->
++  <string name="services_os_privacy_guard"><b>Aktivieren Sie den Datenschutz</b>, um Ihre persönlichen Daten wie Kontakte, Nachrichten oder Anrufe nicht für neu installierte Anwendungen verfügbar zu machen</string>
+ </resources>
+diff --git a/res/values-es/strings.xml b/res/values-es/strings.xml
+index 52b4656..a6313f8 100644
+--- a/res/values-es/strings.xml
++++ b/res/values-es/strings.xml
+@@ -78,4 +78,6 @@
+   <string name="fingerprint_setup_backup_lock_method">Establecer un método secundario de desbloqueo</string>
+   <string name="fingerprint_setup_add_fingerprint">Añade tu huella digital</string>
+   <string name="fingerprint_setup_screen_lock_setup">Ajustes de pantalla de bloqueo</string>
++  <!-- Privacy Guard ES -->
++  <string name="services_os_privacy_guard"><b>Habilitar Privacy guard</b> para sus datos personales como contactos, mensajes o registros de llamadas no está disponible para aplicaciones recién instaladas</string>
+ </resources>
+diff --git a/res/values-fr/strings.xml b/res/values-fr/strings.xml
+index e89ba87..701c9de 100644
+--- a/res/values-fr/strings.xml
++++ b/res/values-fr/strings.xml
+@@ -78,4 +78,6 @@
+   <string name="fingerprint_setup_backup_lock_method">Configurer une méthode de déblocage secondaire</string>
+   <string name="fingerprint_setup_add_fingerprint">Ajouter votre empreinte digitale</string>
+   <string name="fingerprint_setup_screen_lock_setup">Configurer le verrouillage de l\'écran</string>
++  <!-- Privacy Guard FR -->
++  <string name="services_os_privacy_guard"><b>Activer la protection des données</b> pour que vos données personnelles comme les contacts, messages ou les journaux d\'appels ne soient pas disponibles pour les applications nouvellement installées</string>
+ </resources>
+diff --git a/res/values-it/strings.xml b/res/values-it/strings.xml
+index 9ae1aa2..3151836 100644
+--- a/res/values-it/strings.xml
++++ b/res/values-it/strings.xml
+@@ -78,4 +78,6 @@
+   <string name="fingerprint_setup_backup_lock_method">Impostare un metodo di sblocco secondario</string>
+   <string name="fingerprint_setup_add_fingerprint">Aggiungere un\'impronta</string>
+   <string name="fingerprint_setup_screen_lock_setup">Imposta un blocco schermo</string>
++  <!-- Privacy Guard IT -->
++  <string name="services_os_privacy_guard"><b>Attiva Privacy guard</b> per rendere inaccessibili i dati personali come contatti, messaggi o il registro delle chiamate alle nuove app installate</string>
+ </resources>
+diff --git a/res/values-pl/strings.xml b/res/values-pl/strings.xml
+index 4da7496..ed6ae41 100644
+--- a/res/values-pl/strings.xml
++++ b/res/values-pl/strings.xml
+@@ -78,4 +78,6 @@
+   <string name="fingerprint_setup_backup_lock_method">Skonfigurować drugą metodę odblokowania</string>
+   <string name="fingerprint_setup_add_fingerprint">Dodać swój odcisk palca</string>
+   <string name="fingerprint_setup_screen_lock_setup">Skonfigurować blokadę ekranu</string>
++  <!-- Privacy Guard PL -->
++  <string name="services_os_privacy_guard"><b>Włącz ochronę prywatności</b> aby twoje dane osobiste, takie jak kontakty, wiadomości lub rejestr połączeń nie były dostępne dla nowo zainstalowanych aplikacji</string>
+ </resources>
+diff --git a/res/values-ru/strings.xml b/res/values-ru/strings.xml
+index 9e9fbc6..971f4dd 100644
+--- a/res/values-ru/strings.xml
++++ b/res/values-ru/strings.xml
+@@ -78,4 +78,6 @@
+   <string name="fingerprint_setup_backup_lock_method">Настроить дополнительный способ разблокировки</string>
+   <string name="fingerprint_setup_add_fingerprint">Добавить ваши отпечатки</string>
+   <string name="fingerprint_setup_screen_lock_setup">Настроить экран блокировки</string>
++  <!-- Privacy Guard RU -->
++  <string name="services_os_privacy_guard"><b>Включить защищённый режим,</b> чтобы ограничить доступ новых приложений к вашим персональным данным — контактам, сообщениям или журналу вызовов.</string>
+ </resources>
+diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
+index 94ea09b..5badb42 100644
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -78,4 +78,6 @@
+   <string name="fingerprint_setup_backup_lock_method">设置备用解锁方式</string>
+   <string name="fingerprint_setup_add_fingerprint">添加您的指纹</string>
+   <string name="fingerprint_setup_screen_lock_setup">设置屏幕锁定</string>
++  <!-- Privacy Guard ZH -->
++  <string name="services_os_privacy_guard"><b>启用隐私防护</b>使新安装的应用不能获取您的联系人、信息或通话记录等个人数据</string>
+ </resources>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index dbf480f..feafb70 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -95,4 +95,7 @@
+     <string name="fingerprint_setup_backup_lock_method">Setup a secondary unlock method</string>
+     <string name="fingerprint_setup_add_fingerprint">Add your fingerprint</string>
+     <string name="fingerprint_setup_screen_lock_setup">Setup screen lock</string>
++
++    <!-- Privacy Guard -->
++    <string name="services_os_privacy_guard"><b>Enable Privacy guard</b> to make your personal data such as contacts, messages or call logs not available for newly installed apps</string>
+ </resources>
+diff --git a/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java b/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java
+index 876cc18..b14edc8 100644
+--- a/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java
++++ b/src/com/cyanogenmod/setupwizard/setup/CyanogenSettingsPage.java
+@@ -65,13 +65,13 @@ public class CyanogenSettingsPage extends SetupPage {
+ 
+     public static final String TAG = "CyanogenSettingsPage";
+ 
+-    public static final String KEY_SEND_METRICS = "send_metrics";
+     public static final String KEY_ENABLE_NAV_KEYS = "enable_nav_keys";
+     public static final String KEY_APPLY_DEFAULT_THEME = "apply_default_theme";
+ 
+-    public static final String SETTING_METRICS = "settings.cyanogen.allow_metrics";
+     public static final String PRIVACY_POLICY_URI = "https://cyngn.com/oobe-legal?hideHeader=1";
+ 
++    public static final String KEY_PRIVACY_GUARD = "privacy_guard_default";
++
+     public CyanogenSettingsPage(Context context, SetupDataCallbacks callbacks) {
+         super(context, callbacks);
+     }
+@@ -146,18 +146,15 @@ public class CyanogenSettingsPage extends SetupPage {
+             }
+         });
+         handleEnableMetrics();
++        handlePrivacyGuard();
+         handleDefaultThemeSetup();
+         handleDefaultLockscreenSetup();
+     }
+ 
+     private void handleEnableMetrics() {
+-        Bundle privacyData = getData();
+-        if (privacyData != null
+-                && privacyData.containsKey(KEY_SEND_METRICS)) {
+-            CMSettings.Secure.putInt(mContext.getContentResolver(),
+-                    CMSettings.Secure.STATS_COLLECTION, privacyData.getBoolean(KEY_SEND_METRICS)
+-                            ? 1 : 0);
+-        }
++        /* ALWAYS switch OFF ! */
++        CMSettings.Secure.putInt(mContext.getContentResolver(),
++                                 CMSettings.Secure.STATS_COLLECTION, 0);
+     }
+ 
+     private void handleDefaultThemeSetup() {
+@@ -177,6 +174,14 @@ public class CyanogenSettingsPage extends SetupPage {
+         }
+     }
+ 
++    private void handlePrivacyGuard() {
++        Bundle mPrivacyData = getData();
++        if (mPrivacyData != null && mPrivacyData.containsKey(KEY_PRIVACY_GUARD)) {
++            CMSettings.Secure.putInt(mContext.getContentResolver(), KEY_PRIVACY_GUARD,
++                    mPrivacyData.getBoolean(KEY_PRIVACY_GUARD) ? 1 : 0);
++        }
++    }
++
+     private void handleDefaultLockscreenSetup() {
+         String defaultLockscreenComponent = mContext.getResources().getString(
+                 R.string.default_custom_lockscreen_component);
+@@ -223,26 +228,17 @@ public class CyanogenSettingsPage extends SetupPage {
+         private View mKillSwitchView;
+         private TextView mKillSwitchTitle;
+         private ImageView mKillSwitchStatus;
+-        private View mMetricsRow;
+         private View mDefaultThemeRow;
+         private View mNavKeysRow;
+-        private CheckBox mMetrics;
++        private View mPrivacyGuardRow;
+         private CheckBox mDefaultTheme;
+         private CheckBox mNavKeys;
++        private CheckBox mPrivacyGuard;
+ 
+         private boolean mHideNavKeysRow = false;
+         private boolean mHideThemeRow = false;
+ 
+ 
+-        private View.OnClickListener mMetricsClickListener = new View.OnClickListener() {
+-            @Override
+-            public void onClick(View view) {
+-                boolean checked = !mMetrics.isChecked();
+-                mMetrics.setChecked(checked);
+-                mPage.getData().putBoolean(KEY_SEND_METRICS, checked);
+-            }
+-        };
+-
+         private View.OnClickListener mDefaultThemeClickListener = new View.OnClickListener() {
+             @Override
+             public void onClick(View view) {
+@@ -261,6 +257,15 @@ public class CyanogenSettingsPage extends SetupPage {
+             }
+         };
+ 
++        private View.OnClickListener mPrivacyGuardClickListener = new View.OnClickListener() {
++            @Override
++            public void onClick(View view) {
++                boolean checked = !mPrivacyGuard.isChecked();
++                mPrivacyGuard.setChecked(checked);
++                mPage.getData().putBoolean(KEY_PRIVACY_GUARD, checked);
++            }
++        };
++
+         @Override
+         protected void initializePage() {
+             String privacy_policy = getString(R.string.services_privacy_policy);
+@@ -278,12 +283,6 @@ public class CyanogenSettingsPage extends SetupPage {
+                     }
+                 }
+             };
+-            ss.setSpan(clickableSpan,
+-                    policySummary.length() - privacy_policy.length() - 1,
+-                    policySummary.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+-            TextView privacyPolicy = (TextView) mRootView.findViewById(R.id.privacy_policy);
+-            privacyPolicy.setMovementMethod(LinkMovementMethod.getInstance());
+-            privacyPolicy.setText(ss);
+ 
+             mKillSwitchView = mRootView.findViewById(R.id.killswitch);
+             mKillSwitchTitle = (TextView)mRootView.findViewById(R.id.killswitch_title);
+@@ -300,19 +299,6 @@ public class CyanogenSettingsPage extends SetupPage {
+                 }
+             }
+ 
+-            mMetricsRow = mRootView.findViewById(R.id.metrics);
+-            mMetricsRow.setOnClickListener(mMetricsClickListener);
+-            String metricsHelpImproveCM =
+-                    getString(R.string.services_help_improve_cm, getString(R.string.os_name));
+-            String metricsSummary = getString(R.string.services_metrics_label,
+-                    metricsHelpImproveCM, getString(R.string.os_name));
+-            final SpannableStringBuilder metricsSpan = new SpannableStringBuilder(metricsSummary);
+-            metricsSpan.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+-                    0, metricsHelpImproveCM.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+-            TextView metrics = (TextView) mRootView.findViewById(R.id.enable_metrics_summary);
+-            metrics.setText(metricsSpan);
+-            mMetrics = (CheckBox) mRootView.findViewById(R.id.enable_metrics_checkbox);
+-
+             mDefaultThemeRow = mRootView.findViewById(R.id.theme);
+             mHideThemeRow = hideThemeSwitch(getActivity());
+             if (mHideThemeRow) {
+@@ -350,6 +336,12 @@ public class CyanogenSettingsPage extends SetupPage {
+                         isKeyDisablerActive(getActivity());
+                 mNavKeys.setChecked(navKeysDisabled);
+             }
++
++            mPrivacyGuardRow = mRootView.findViewById(R.id.privacy_guard);
++            mPrivacyGuardRow.setOnClickListener(mPrivacyGuardClickListener);
++            mPrivacyGuard = (CheckBox) mRootView.findViewById(R.id.privacy_guard_checkbox);
++            mPrivacyGuard.setChecked(CMSettings.Secure.getInt(getActivity().getContentResolver(),
++                    KEY_PRIVACY_GUARD, 0) == 1);
+         }
+ 
+         @Override
+@@ -366,12 +358,6 @@ public class CyanogenSettingsPage extends SetupPage {
+         }
+ 
+         private void updateMetricsOption() {
+-            final Bundle myPageBundle = mPage.getData();
+-            boolean metricsChecked =
+-                    !myPageBundle.containsKey(KEY_SEND_METRICS) || myPageBundle
+-                            .getBoolean(KEY_SEND_METRICS);
+-            mMetrics.setChecked(metricsChecked);
+-            myPageBundle.putBoolean(KEY_SEND_METRICS, metricsChecked);
+         }
+ 
+         private void updateThemeOption() {
+-- 
+2.56.1
+

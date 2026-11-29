@@ -1,0 +1,36 @@
+From 6acdd0d4c9445e194c04ca80464f0ff411f3d723 Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Fri, 11 May 2018 19:03:21 +0200
+Subject: [PATCH] Fix aapt host build issue for libutils
+
+The implementation of the fixes for CVE-2017-0841 and CVE-2017-13323 has
+introduced the use of macro 'android_errorWriteLog' into the source code
+to build libutils in system/core. This has led to the below error when
+building aapt: undefined reference to '__android_log_error_write'
+
+The missing reference (in liblog) is only recognized during build, if
+liblog FOLLOWS libutils in the aaptHostStaticLibs string, instead of
+preceeding.
+
+Change-Id: I108884d0b1cccefa93c15b9e12d0532ebec3f9e5
+---
+ tools/aapt/Android.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tools/aapt/Android.mk b/tools/aapt/Android.mk
+index 0313a08c..05928a19 100644
+--- a/tools/aapt/Android.mk
++++ b/tools/aapt/Android.mk
+@@ -62,8 +62,8 @@ aaptHostLdLibs :=
+ aaptHostStaticLibs := \
+     libandroidfw \
+     libpng \
+-    liblog \
+     libutils \
++    liblog \
+     libcutils \
+     libexpat \
+     libziparchive-host
+-- 
+2.56.1
+

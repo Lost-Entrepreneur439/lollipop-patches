@@ -1,0 +1,73 @@
+From 0b9a0f5a50c1c89405ba077b6bbb4c4eb7eb8cd6 Mon Sep 17 00:00:00 2001
+From: David Benjamin <davidben@google.com>
+Date: Mon, 22 Aug 2016 22:19:01 -0700
+Subject: [PATCH] Rewrite BN_bn2dec.
+
+This is a more complete fix for CVE-2016-2182. The original commit
+message was:
+"If an oversize BIGNUM is presented to BN_bn2dec() it can cause
+BN_div_word() to fail and not reduce the value of 't' resulting
+in OOB writes to the bn_data buffer and eventually crashing.
+
+Fix by checking return value of BN_div_word() and checking writes
+don't overflow buffer.
+
+Thanks to Shi Lei for reporting this bug."
+
+BoringSSL's rewrite commit message:
+"958aaf1ea1b481e8ef32970d5b0add80504be4b2, imported from upstream, had
+an off-by-one error. Reproducing the failure is fairly easy as it can't
+even serialize 1. See also upstream's
+099e2968ed3c7d256cda048995626664082b1b30.
+
+Rewrite the function completely with CBB and add a basic test.
+
+BUG=chromium:639740"
+
+Change-Id: I41a91514c4bb9e83854824ed5258ffe4e49d9491
+Bug: 32096880
+(cherry picked from commit 29b92ab938c1a17d4d1b3b039042a0f499f58b5d)
+---
+ crypto/bn/bn_print.c | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/crypto/bn/bn_print.c b/crypto/bn/bn_print.c
+index 1743b6a..e0bd4bd 100644
+--- a/crypto/bn/bn_print.c
++++ b/crypto/bn/bn_print.c
+@@ -107,6 +107,7 @@ char *BN_bn2dec(const BIGNUM *a)
+ 	char *p;
+ 	BIGNUM *t=NULL;
+ 	BN_ULONG *bn_data=NULL,*lp;
++	int bn_data_num;
+ 
+ 	/* get an upper bound for the length of the decimal integer
+ 	 * num <= (BN_num_bits(a) + 1) * log(2)
+@@ -115,7 +116,8 @@ char *BN_bn2dec(const BIGNUM *a)
+ 	 */
+ 	i=BN_num_bits(a)*3;
+ 	num=(i/10+i/1000+1)+1;
+-	bn_data=(BN_ULONG *)OPENSSL_malloc((num/BN_DEC_NUM+1)*sizeof(BN_ULONG));
++	bn_data_num = num / BN_DEC_NUM + 1;
++	bn_data = OPENSSL_malloc(bn_data_num * sizeof(BN_ULONG));
+ 	buf=(char *)OPENSSL_malloc(num+3);
+ 	if ((buf == NULL) || (bn_data == NULL))
+ 		{
+@@ -137,10 +139,13 @@ char *BN_bn2dec(const BIGNUM *a)
+ 		if (BN_is_negative(t))
+ 			*p++ = '-';
+ 
+-		i=0;
+ 		while (!BN_is_zero(t))
+ 			{
++			if (lp - bn_data >= bn_data_num)
++				goto err;
+ 			*lp=BN_div_word(t,BN_DEC_CONV);
++			if (*lp == (BN_ULONG)-1)
++				goto err;
+ 			lp++;
+ 			}
+ 		lp--;
+-- 
+2.56.1
+

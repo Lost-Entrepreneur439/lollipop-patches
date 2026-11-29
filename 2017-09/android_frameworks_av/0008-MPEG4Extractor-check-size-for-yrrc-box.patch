@@ -1,0 +1,43 @@
+From e3752a7b7f64759e369b3b664281ee3658b7f700 Mon Sep 17 00:00:00 2001
+From: Dongwon Kang <dwkang@google.com>
+Date: Mon, 12 Jun 2017 12:58:58 -0700
+Subject: [PATCH 08/10] MPEG4Extractor: check size for yrrc box
+
+Test: stagefright -s poc_file
+Bug: 62133227
+Change-Id: Iafefac39764ce01b4dde414b9f152c9ea71810e9
+(cherry picked from commit 6ace94d2952eac82fc4c86aa6d585258248bf18c)
+---
+ media/libstagefright/MPEG4Extractor.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/media/libstagefright/MPEG4Extractor.cpp b/media/libstagefright/MPEG4Extractor.cpp
+index 549adfe..87e704a 100644
+--- a/media/libstagefright/MPEG4Extractor.cpp
++++ b/media/libstagefright/MPEG4Extractor.cpp
+@@ -2867,6 +2867,13 @@ status_t MPEG4Extractor::parse3GPPMetaData(off64_t offset, size_t size, int dept
+         }
+         case FOURCC('y', 'r', 'r', 'c'):
+         {
++            if (size < 6) {
++                delete[] buffer;
++                buffer = NULL;
++                ALOGE("b/62133227");
++                android_errorWriteLog(0x534e4554, "62133227");
++                return ERROR_MALFORMED;
++            }
+             char tmp[5];
+             uint16_t year = U16_AT(&buffer[4]);
+ 
+@@ -2889,6 +2896,8 @@ status_t MPEG4Extractor::parse3GPPMetaData(off64_t offset, size_t size, int dept
+ 
+         // smallest possible valid UTF-16 string w BOM: 0xfe 0xff 0x00 0x00
+         if (size < 6) {
++            delete[] buffer;
++            buffer = NULL;
+             return ERROR_MALFORMED;
+         }
+ 
+-- 
+2.56.1
+

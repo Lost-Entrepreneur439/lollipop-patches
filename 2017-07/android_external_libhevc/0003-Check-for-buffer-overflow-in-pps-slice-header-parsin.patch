@@ -1,0 +1,46 @@
+From 13e9a876efca5272c4de6c9269926cc2a52fed46 Mon Sep 17 00:00:00 2001
+From: Naveen Kumar P <naveenkumar.p@ittiam.com>
+Date: Fri, 31 Mar 2017 16:45:38 +0530
+Subject: [PATCH 3/4] Check for buffer overflow in pps/slice header parsing
+
+Bug: 36215950
+Bug: 36215953
+Bug: 36216719
+Change-Id: Ibdc05e1d5aa21d060d7c683fd9af4bed8537053f
+(cherry picked from commit d61d5e5f6aa0e5f80b8ae793aca4a4085d015c06)
+---
+ decoder/ihevcd_parse_headers.c      | 3 +++
+ decoder/ihevcd_parse_slice_header.c | 3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/decoder/ihevcd_parse_headers.c b/decoder/ihevcd_parse_headers.c
+index 94fdd39..20d84ea 100644
+--- a/decoder/ihevcd_parse_headers.c
++++ b/decoder/ihevcd_parse_headers.c
+@@ -1939,6 +1939,9 @@ IHEVCD_ERROR_T ihevcd_parse_pps(codec_t *ps_codec)
+     /* Not present in HM */
+     BITS_PARSE("pps_extension_flag", value, ps_bitstrm, 1);
+ 
++    if((UWORD8 *)ps_bitstrm->pu4_buf > ps_bitstrm->pu1_buf_max)
++        return IHEVCD_INVALID_PARAMETER;
++
+     ps_codec->i4_pps_done = 1;
+     return ret;
+ }
+diff --git a/decoder/ihevcd_parse_slice_header.c b/decoder/ihevcd_parse_slice_header.c
+index be7772b..302899a 100644
+--- a/decoder/ihevcd_parse_slice_header.c
++++ b/decoder/ihevcd_parse_slice_header.c
+@@ -859,6 +859,9 @@ IHEVCD_ERROR_T ihevcd_parse_slice_header(codec_t *ps_codec,
+ 
+     ihevcd_bits_flush_to_byte_boundary(ps_bitstrm);
+ 
++    if((UWORD8 *)ps_bitstrm->pu4_buf > ps_bitstrm->pu1_buf_max)
++        return IHEVCD_INVALID_PARAMETER;
++
+     {
+         dpb_mgr_t *ps_dpb_mgr = (dpb_mgr_t *)ps_codec->pv_dpb_mgr;
+         WORD32 r_idx;
+-- 
+2.56.1
+

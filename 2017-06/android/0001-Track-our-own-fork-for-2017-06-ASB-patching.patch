@@ -1,0 +1,28 @@
+From 71214a985fdac9525aca454e23a8e69854712c35 Mon Sep 17 00:00:00 2001
+From: Evelyn <evelynt@lineageos.org>
+Date: Sun, 29 Nov 2026 10:15:04 -0330
+Subject: [PATCH] Track our own fork for 2017-06 ASB patching
+
+* external/pdfium
+
+Change-Id: I15ba3af8b1ab4f72e64f6109e5dec7ca1c356f82
+---
+ default.xml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/default.xml b/default.xml
+index 1528e45..a66ee45 100644
+--- a/default.xml
++++ b/default.xml
+@@ -277,7 +277,7 @@
+   <project path="external/owasp/sanitizer" name="platform/external/owasp/sanitizer" remote="aosp" />
+   <project path="external/pciutils" name="LineageOS/android_external_pciutils" />
+   <project path="external/pcre" name="LineageOS/android_external_pcre" groups="pdk-cw-fs" />
+-  <project path="external/pdfium" name="platform/external/pdfium" groups="pdk-cw-fs" remote="aosp" />
++  <project path="external/pdfium" name="LineageOS/android_external_pdfium" groups="pdk-cw-fs" />
+   <project path="external/pigz" name="LineageOS/android_external_pigz" />
+   <project path="external/pixman" name="platform/external/pixman" remote="aosp" />
+   <!-- <project path="external/powertop" name="LineageOS/android_external_powertop" /> -->
+-- 
+2.56.1
+

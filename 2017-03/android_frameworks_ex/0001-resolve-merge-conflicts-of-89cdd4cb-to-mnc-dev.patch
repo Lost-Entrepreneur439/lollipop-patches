@@ -1,0 +1,28 @@
+From 22bb863c111f24e92cb2cb847e8101f63a2e2ae3 Mon Sep 17 00:00:00 2001
+From: Chris Craik <ccraik@google.com>
+Date: Thu, 12 Jan 2017 12:56:20 -0800
+Subject: [PATCH] resolve merge conflicts of 89cdd4cb to mnc-dev
+
+Change-Id: Ie1421dc0fed3c3a20c5c146a253b27b8678a6207
+---
+ framesequence/jni/FrameSequence_webp.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/framesequence/jni/FrameSequence_webp.cpp b/framesequence/jni/FrameSequence_webp.cpp
+index 52b2c7b..1ff2295 100644
+--- a/framesequence/jni/FrameSequence_webp.cpp
++++ b/framesequence/jni/FrameSequence_webp.cpp
+@@ -100,6 +100,10 @@ FrameSequence_webp::FrameSequence_webp(Stream* stream)
+             return;
+         }
+         mData.size = CHUNK_HEADER_SIZE + readSize;
++        if(mData.size < RIFF_HEADER_SIZE) {
++            ALOGE("WebP file malformed");
++            return;
++        }
+     mData.bytes = new uint8_t[mData.size];
+     memcpy((void*)mData.bytes, riff_header, RIFF_HEADER_SIZE);
+ 
+-- 
+2.56.1
+

@@ -1,0 +1,45 @@
+From 2cb11f67b38cdc3401d8b9aed10d9184d71034c3 Mon Sep 17 00:00:00 2001
+From: Naveen Kumar P <naveenkumar.p@ittiam.com>
+Date: Fri, 31 Mar 2017 17:44:24 +0530
+Subject: [PATCH 1/3] Correct Tiles rows and cols check
+
+Bug: 36231493
+Bug: 34064500
+Change-Id: Ib17b2c68360685c5a2c019e1497612a130f9f76a
+(cherry picked from commit 07ef4e7138e0e13d61039530358343a19308b188)
+---
+ decoder/ihevcd_parse_headers.c | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/decoder/ihevcd_parse_headers.c b/decoder/ihevcd_parse_headers.c
+index c1532ec..03db30f 100644
+--- a/decoder/ihevcd_parse_headers.c
++++ b/decoder/ihevcd_parse_headers.c
+@@ -1753,6 +1753,12 @@ IHEVCD_ERROR_T ihevcd_parse_pps(codec_t *ps_codec)
+     ps_pps->i1_loop_filter_across_tiles_enabled_flag = 0;
+     if(ps_pps->i1_tiles_enabled_flag)
+     {
++        WORD32 wd = ALIGN64(ps_codec->i4_wd);
++        WORD32 ht = ALIGN64(ps_codec->i4_ht);
++
++        WORD32 max_tile_cols = (wd + MIN_TILE_WD - 1) / MIN_TILE_WD;
++        WORD32 max_tile_rows = (ht + MIN_TILE_HT - 1) / MIN_TILE_HT;
++
+         UEV_PARSE("num_tile_columns_minus1", value, ps_bitstrm);
+         ps_pps->i1_num_tile_columns = value + 1;
+ 
+@@ -1760,9 +1766,9 @@ IHEVCD_ERROR_T ihevcd_parse_pps(codec_t *ps_codec)
+         ps_pps->i1_num_tile_rows = value + 1;
+ 
+         if((ps_pps->i1_num_tile_columns < 1) ||
+-                        (ps_pps->i1_num_tile_columns > ps_sps->i2_pic_wd_in_ctb) ||
++                        (ps_pps->i1_num_tile_columns > max_tile_cols) ||
+                         (ps_pps->i1_num_tile_rows < 1) ||
+-                        (ps_pps->i1_num_tile_rows > ps_sps->i2_pic_ht_in_ctb))
++                        (ps_pps->i1_num_tile_rows > max_tile_rows))
+             return IHEVCD_INVALID_HEADER;
+ 
+         BITS_PARSE("uniform_spacing_flag", value, ps_bitstrm, 1);
+-- 
+2.56.1
+

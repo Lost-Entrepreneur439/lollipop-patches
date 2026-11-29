@@ -1,0 +1,80 @@
+From 7c61aefa4891306e8e958f129659e5ac9a9505dc Mon Sep 17 00:00:00 2001
+From: Phil Weaver <pweaver@google.com>
+Date: Thu, 6 Apr 2017 17:40:51 -0700
+Subject: [PATCH] Make a11y node info parceling more robust
+
+Fix a bug where a malformed Parceled representation
+of an AccessibilityNodeInfo could be used to mess with
+Bundles as they get reparceled.
+
+Bug: 36491278
+Test: Verified that POC no longer works, a11y cts still passes.
+Change-Id: I10f24747e3ab87d77cd1deba56db4526e3aa5441
+(cherry picked from commit 687bb44b437f7bb24dd3dddf072c2f646308e2ca)
+(cherry picked from commit 487d8697333b1e7784394b9cd96cb590b047c513)
+---
+ .../accessibility/AccessibilityNodeInfo.java  | 25 ++++++++++---------
+ 1 file changed, 13 insertions(+), 12 deletions(-)
+
+diff --git a/core/java/android/view/accessibility/AccessibilityNodeInfo.java b/core/java/android/view/accessibility/AccessibilityNodeInfo.java
+index 6096d7d1..4d7ca50f 100644
+--- a/core/java/android/view/accessibility/AccessibilityNodeInfo.java
++++ b/core/java/android/view/accessibility/AccessibilityNodeInfo.java
+@@ -2585,16 +2585,19 @@ public class AccessibilityNodeInfo implements Parcelable {
+ 
+         if (mActions != null && !mActions.isEmpty()) {
+             final int actionCount = mActions.size();
+-            parcel.writeInt(actionCount);
+ 
++            int nonLegacyActionCount = 0;
+             int defaultLegacyStandardActions = 0;
+             for (int i = 0; i < actionCount; i++) {
+                 AccessibilityAction action = mActions.get(i);
+                 if (isDefaultLegacyStandardAction(action)) {
+                     defaultLegacyStandardActions |= action.getId();
++                } else {
++                    nonLegacyActionCount++;
+                 }
+             }
+             parcel.writeInt(defaultLegacyStandardActions);
++            parcel.writeInt(nonLegacyActionCount);
+ 
+             for (int i = 0; i < actionCount; i++) {
+                 AccessibilityAction action = mActions.get(i);
+@@ -2605,6 +2608,7 @@ public class AccessibilityNodeInfo implements Parcelable {
+             }
+         } else {
+             parcel.writeInt(0);
++            parcel.writeInt(0);
+         }
+ 
+         parcel.writeInt(mMaxTextLength);
+@@ -2768,17 +2772,14 @@ public class AccessibilityNodeInfo implements Parcelable {
+         mBoundsInScreen.left = parcel.readInt();
+         mBoundsInScreen.right = parcel.readInt();
+ 
+-        final int actionCount = parcel.readInt();
+-        if (actionCount > 0) {
+-            final int legacyStandardActions = parcel.readInt();
+-            addLegacyStandardActions(legacyStandardActions);
+-            final int nonLegacyActionCount = actionCount - Integer.bitCount(legacyStandardActions);
+-            for (int i = 0; i < nonLegacyActionCount; i++) {
+-                AccessibilityAction action = new AccessibilityAction(
+-                        parcel.readInt(), parcel.readCharSequence());
+-                addAction(action);
+-            }
+-        }
++        final int legacyStandardActions = parcel.readInt();
++        addLegacyStandardActions(legacyStandardActions);
++        final int nonLegacyActionCount = parcel.readInt();
++        for (int i = 0; i < nonLegacyActionCount; i++) {
++            final AccessibilityAction action = new AccessibilityAction(
++                    parcel.readInt(), parcel.readCharSequence());
++            addAction(action);
++	}
+ 
+         mMaxTextLength = parcel.readInt();
+         mMovementGranularities = parcel.readInt();
+-- 
+2.56.1
+

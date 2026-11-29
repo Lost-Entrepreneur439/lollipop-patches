@@ -1,0 +1,31 @@
+From 2734106b87037a125e2b87c6daf20dab880d8169 Mon Sep 17 00:00:00 2001
+From: Jack Yu <jackyu@google.com>
+Date: Mon, 16 Jan 2017 10:15:34 -0800
+Subject: [PATCH] Added permission check for setCellInfoListRate
+
+Now the caller needs to have MODIFY_PHONE_STATE to call
+this API.
+
+Test: Manual
+bug: 33815946
+Merged-In: Ia2cf0de383572033c70b94ae71080ef35c3f443c
+Change-Id: Ia2cf0de383572033c70b94ae71080ef35c3f443c
+---
+ src/com/android/phone/PhoneInterfaceManager.java | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/com/android/phone/PhoneInterfaceManager.java b/src/com/android/phone/PhoneInterfaceManager.java
+index 237ccfc..5383cfc 100755
+--- a/src/com/android/phone/PhoneInterfaceManager.java
++++ b/src/com/android/phone/PhoneInterfaceManager.java
+@@ -1405,6 +1405,7 @@ public class PhoneInterfaceManager extends ITelephony.Stub {
+ 
+     @Override
+     public void setCellInfoListRate(int rateInMillis) {
++        enforceModifyPermission();
+         mPhone.setCellInfoListRate(rateInMillis);
+     }
+ 
+-- 
+2.56.1
+

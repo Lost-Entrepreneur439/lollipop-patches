@@ -1,0 +1,61 @@
+From f80a3eb5413d42ec71e90fd269a6793fec54272a Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Thu, 8 Mar 2018 23:37:18 +0100
+Subject: [PATCH] Security string to 2018-03-05
+
+System
+======
+CVE-2017-13255  A-68776054  Critical
+CVE-2017-13256  A-68817966  Critical
+CVE-2017-13266  A-69478941  Critical
+CVE-2017-13257  A-67110692  High
+CVE-2017-13258  A-67863755  High
+CVE-2017-13259  A-68161546  High
+CVE-2017-13260  A-69177251  High
+CVE-2017-13261  A-69177292  High
+CVE-2017-13262  A-69271284  High
+CVE-2017-13268  A-67058064  Moderate
+CVE-2017-13269  A-68818034  Moderate
+
+Media Framework
+===============
+CVE-2017-13254  A-70239507  High
+
+Kernel
+======
+CVE-2017-16525   A-69050921 High
+CVE-2017-16535   A-69052675 High
+CVE-2017-16533   A-69052348 High
+CVE-2017-16531   A-69052055 High
+CVE-2017-16529   A-69051731 High
+CVE-2017-16527   A-69051382 Moderate
+CVE-2017-1000111 A-68806121 Moderate
+
+Qualcomm components
+===================
+CVE-2017-14878  A-70237706  High
+CVE-2018-3561   A-68870904* Moderate
+CVE-2018-3560   A-68664502* Moderate
+CVE-2017-15834  A-70237704  Moderate
+
+Change-Id: Iace7a9264da50a81d5859b14036e9edc1aa83764
+---
+ core/version_defaults.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/version_defaults.mk b/core/version_defaults.mk
+index 9baa204..73b999b 100644
+--- a/core/version_defaults.mk
++++ b/core/version_defaults.mk
+@@ -73,7 +73,7 @@ ifeq "" "$(PLATFORM_SECURITY_PATCH)"
+   # Can be an arbitrary string, but must be a single word.
+   #
+   # If there is no $PLATFORM_SECURITY_PATCH set, keep it empty.
+-  PLATFORM_SECURITY_PATCH := 2018-02-05
++  PLATFORM_SECURITY_PATCH := 2018-03-05
+ endif
+ 
+ ifeq "" "$(PLATFORM_BASE_OS)"
+-- 
+2.56.1
+

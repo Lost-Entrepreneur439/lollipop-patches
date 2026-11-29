@@ -1,0 +1,27 @@
+From 9bd95017f290bd3662502e37cf5315d803f1490a Mon Sep 17 00:00:00 2001
+From: Brandon McAnsh <brandon.mcansh@gmail.com>
+Date: Thu, 29 Dec 2016 00:17:34 -0500
+Subject: [PATCH 2/2] build: dumpvar: Display version as LINEAGE_VERSION
+
+Change-Id: Iebdb9bb97787901096d629b469a9dca6bb50528d
+Signed-off-by: Brandon McAnsh <brandon.mcansh@gmail.com>
+---
+ core/dumpvar.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/dumpvar.mk b/core/dumpvar.mk
+index 555da1d..fce3594 100644
+--- a/core/dumpvar.mk
++++ b/core/dumpvar.mk
+@@ -67,7 +67,7 @@ HOST_OS_EXTRA:=$(shell python -c "import platform; print(platform.platform())")
+ $(info ============================================)
+ $(info   PLATFORM_VERSION_CODENAME=$(PLATFORM_VERSION_CODENAME))
+ $(info   PLATFORM_VERSION=$(PLATFORM_VERSION))
+-$(info   CM_VERSION=$(CM_VERSION))
++$(info   LINEAGE_VERSION=$(CM_VERSION))
+ $(info   TARGET_PRODUCT=$(TARGET_PRODUCT))
+ $(info   TARGET_BUILD_VARIANT=$(TARGET_BUILD_VARIANT))
+ $(info   TARGET_BUILD_TYPE=$(TARGET_BUILD_TYPE))
+-- 
+2.56.1
+

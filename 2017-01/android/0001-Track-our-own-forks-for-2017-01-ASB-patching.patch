@@ -1,0 +1,32 @@
+From ed9a8b856c9550f382a668bd3d984f38b12dfcbb Mon Sep 17 00:00:00 2001
+From: Evelyn <evelynt@lineageos.org>
+Date: Sun, 29 Nov 2026 10:07:21 -0330
+Subject: [PATCH] Track our own forks for 2017-01 ASB patching
+
+* external/libnl
+* external/libopus
+
+Change-Id: I1ec7ec91d3c073fa3b1397d8ffed2d276163e853
+---
+ default.xml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/default.xml b/default.xml
+index 2dbb670..241ad6f 100644
+--- a/default.xml
++++ b/default.xml
+@@ -210,9 +210,9 @@
+   <project path="external/libnfc-nci" name="LineageOS/android_external_libnfc-nci" groups="pdk" />
+   <project path="external/libnfc-nxp" name="LineageOS/android_external_libnfc-nxp" groups="pdk" />
+   <project path="external/libnfnetlink" name="LineageOS/android_external_libnfnetlink" />
+-  <project path="external/libnl" name="platform/external/libnl" groups="pdk" remote="aosp" />
++  <project path="external/libnl" name="LineageOS/android_external_libnl" groups="pdk" />
+   <project path="external/libogg" name="platform/external/libogg" groups="pdk" remote="aosp" />
+-  <project path="external/libopus" name="platform/external/libopus" groups="pdk" remote="aosp" />
++  <project path="external/libopus" name="LineageOS/android_external_libopus" groups="pdk" />
+   <project path="external/libpcap" name="platform/external/libpcap" groups="pdk,pdk-cw-fs" remote="aosp" />
+   <project path="external/libphonenumber" name="platform/external/libphonenumber" groups="pdk-cw-fs" remote="aosp" />
+   <project path="external/libphonenumbergoogle" name="LineageOS/android_external_libphonenumbergoogle" />
+-- 
+2.56.1
+

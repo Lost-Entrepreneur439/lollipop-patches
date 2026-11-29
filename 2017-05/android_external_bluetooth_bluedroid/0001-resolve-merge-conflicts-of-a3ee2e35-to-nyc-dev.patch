@@ -1,0 +1,41 @@
+From 2acb3df46ef2c256208a64ddcf30d3154f116736 Mon Sep 17 00:00:00 2001
+From: Pavlin Radoslavov <pavlin@google.com>
+Date: Tue, 14 Mar 2017 14:46:15 -0700
+Subject: [PATCH] resolve merge conflicts of a3ee2e35 to nyc-dev
+
+Bug: 34946955
+Change-Id: Ieff690edd3aa527a0639483ec8e1e3b661f0ecc4
+Merged-In: I0b6f50dee05a58db8c043b4d01fb58c9acbeede9
+---
+ stack/l2cap/l2c_main.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/stack/l2cap/l2c_main.c b/stack/l2cap/l2c_main.c
+index 5b834ee..0bf0d53 100755
+--- a/stack/l2cap/l2c_main.c
++++ b/stack/l2cap/l2c_main.c
+@@ -26,6 +26,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <stdio.h>
++#include <log/log.h>
+ 
+ #include "gki.h"
+ #include "hcimsgs.h"
+@@ -182,6 +183,13 @@ void l2c_rcv_acl_data (BT_HDR *p_msg)
+     p_msg->offset += 4;
+     L2CAP_TRACE_VERBOSE("%s: received packet from handle(%04x) of len (%d)", __FUNCTION__, handle, hci_len);
+ 
++    if (hci_len < L2CAP_PKT_OVERHEAD) {
++        /* Must receive at least the L2CAP length and CID */
++        L2CAP_TRACE_WARNING ("L2CAP - got incorrect hci header");
++        android_errorWriteLog(0x534e4554, "34946955");
++        return;
++    }
++
+ #if (L2CAP_HOST_FLOW_CTRL == TRUE)
+     /* Send ack if we hit the threshold */
+     if (++p_lcb->link_pkts_unacked >= p_lcb->link_ack_thresh)
+-- 
+2.56.1
+

@@ -1,0 +1,41 @@
+From eba49a9959bc252b91e61778a9edc7829847588e Mon Sep 17 00:00:00 2001
+From: Marco Nelissen <marcone@google.com>
+Date: Thu, 11 May 2017 15:17:42 -0700
+Subject: [PATCH 1/2] Fix infinite recursion
+
+Bug: 36725407
+Test: decoded poc and other files with and without fix
+Change-Id: I9e23b2dbf133321bb01ae47c39761e17e46bd846
+(cherry picked from commit ede62341663cf356edb20e3d14424aec767ea66b)
+---
+ arm-wt-22k/lib_src/eas_xmf.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/arm-wt-22k/lib_src/eas_xmf.c b/arm-wt-22k/lib_src/eas_xmf.c
+index ca87a3d..a5479e8 100644
+--- a/arm-wt-22k/lib_src/eas_xmf.c
++++ b/arm-wt-22k/lib_src/eas_xmf.c
+@@ -27,6 +27,8 @@
+  *----------------------------------------------------------------------------
+ */
+ 
++#include <log/log.h>
++
+ #include "eas_data.h"
+ #include "eas_miditypes.h"
+ #include "eas_parser.h"
+@@ -649,6 +651,11 @@ static EAS_RESULT XMF_ReadNode (EAS_HW_DATA_HANDLE hwInstData, S_XMF_DATA *pXMFD
+         for ( ; numItems > 0; numItems--)
+         {
+             /* process this item */
++            if (offset <= nodeOffset) {
++                ALOGE("b/36725407: parser did not advance");
++                return EAS_ERROR_FILE_FORMAT;
++            }
++
+             if ((result = XMF_ReadNode(hwInstData, pXMFData, offset, &length)) != EAS_SUCCESS)
+                 return result;
+ 
+-- 
+2.56.1
+

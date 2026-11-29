@@ -1,0 +1,50 @@
+From b1ede36246a6cb5412deaeda4692bf33673c8858 Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Tue, 14 Nov 2017 09:04:02 +0100
+Subject: [PATCH] Version string to 2017-11-06
+
+Implemented patches:
+--------------------
+Media Framework
+CVE-2017-0836  A-64893226 RCE Critical
+CVE-2017-0839  A-64478003 ID  High
+CVE-2017-0852  A-62815506 DoS High
+CVE-2017-0848  A-64477217 ID  Moderate
+CVE-2017-0851  A-35430570 ID  Moderate
+
+System
+CVE-2017-0841  A-37723026 RCE Critical
+
+Runtime
+CVE-2016-2105  A-63710022* RCE Moderate
+CVE-2016-2106  A-63709511* RCE Moderate
+CVE-2017-3731  A-63710076* ID  Moderate
+
+Qualcomm Components
+CVE-2017-11013 A-64453535 RCE  Critical
+CVE-2017-11035 A-64431968 EoP  Moderate
+CVE-2017-9719  A-64438726 EoP  Moderate
+CVE-2017-11024 A-64441352 EoP  Moderate
+CVE-2017-11058 A-37718081 ID   Moderate
+
+Change-Id: I63db33336abe84ed0c3284bb820571e5784ffef2
+---
+ core/version_defaults.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/version_defaults.mk b/core/version_defaults.mk
+index 8aa9825..280842f 100644
+--- a/core/version_defaults.mk
++++ b/core/version_defaults.mk
+@@ -73,7 +73,7 @@ ifeq "" "$(PLATFORM_SECURITY_PATCH)"
+   # Can be an arbitrary string, but must be a single word.
+   #
+   # If there is no $PLATFORM_SECURITY_PATCH set, keep it empty.
+-  PLATFORM_SECURITY_PATCH := 2017-10-05
++  PLATFORM_SECURITY_PATCH := 2017-11-06
+ endif
+ 
+ ifeq "" "$(PLATFORM_BASE_OS)"
+-- 
+2.56.1
+

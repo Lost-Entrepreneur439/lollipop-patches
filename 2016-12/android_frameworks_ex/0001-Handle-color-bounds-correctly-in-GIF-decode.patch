@@ -1,0 +1,27 @@
+From 64635b0b249b9267bc097c7b042906cab297c9fe Mon Sep 17 00:00:00 2001
+From: Chris Craik <ccraik@google.com>
+Date: Tue, 18 Oct 2016 10:17:41 -0700
+Subject: [PATCH] Handle color bounds correctly in GIF decode.
+
+Bug: 31631842
+Change-Id: Ia4d25d9cd440286366f82433d3ff227384c0572f
+---
+ framesequence/jni/FrameSequence_gif.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/framesequence/jni/FrameSequence_gif.cpp b/framesequence/jni/FrameSequence_gif.cpp
+index f3e94df..57b227e 100644
+--- a/framesequence/jni/FrameSequence_gif.cpp
++++ b/framesequence/jni/FrameSequence_gif.cpp
+@@ -157,7 +157,7 @@ static bool checkIfCover(const GifImageDesc& target, const GifImageDesc& covered
+ static void copyLine(Color8888* dst, const unsigned char* src, const ColorMapObject* cmap,
+                      int transparent, int width) {
+     for (; width > 0; width--, src++, dst++) {
+-        if (*src != transparent) {
++        if (*src != transparent && *src < cmap->ColorCount) {
+             *dst = gifColorToColor8888(cmap->Colors[*src]);
+         }
+     }
+-- 
+2.56.1
+

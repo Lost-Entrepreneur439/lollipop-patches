@@ -1,0 +1,572 @@
+From 81e3139e0333831b65655b09bd4047d76b5c8793 Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Fri, 16 Jun 2017 11:55:22 +0200
+Subject: [PATCH 1/2] Remove tracking from Trebuchet launcher
+
+Backport of https://review.lineageos.org/#/c/157952/ to cm-12.1
+
+Change-Id: Ie317db74e577b878f19f430f6f594556d7e0d5cf
+---
+ AndroidManifest.xml                           |  10 -
+ src/com/android/launcher3/Launcher.java       |  22 --
+ .../launcher3/LauncherApplication.java        |  16 --
+ src/com/android/launcher3/LauncherModel.java  |   3 -
+ .../launcher3/WallpaperChangedReceiver.java   |  11 +-
+ .../launcher3/stats/external/StatsUtil.java   | 117 ---------
+ .../service/AggregationIntentService.java     | 232 ------------------
+ 7 files changed, 1 insertion(+), 410 deletions(-)
+ delete mode 100644 src/com/android/launcher3/stats/external/StatsUtil.java
+ delete mode 100644 src/com/android/launcher3/stats/internal/service/AggregationIntentService.java
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index df64f92..f375d85 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -76,10 +76,8 @@
+     <uses-permission android:name="com.android.launcher3.permission.RECEIVE_LAUNCH_BROADCASTS" />
+     <uses-permission android:name="com.android.launcher3.permission.RECEIVE_FIRST_LOAD_BROADCAST" />
+     <uses-permission android:name="cyanogenmod.permission.PROTECTED_APP" />
+-    <uses-permission android:name="com.cyngn.stats.SEND_ANALYTICS" />
+ 
+     <application
+-        android:name="com.android.launcher3.LauncherApplication"
+         android:allowBackup="@bool/enable_backup"
+         android:backupAgent="com.android.launcher3.LauncherBackupAgentHelper"
+         android:hardwareAccelerated="true"
+@@ -184,14 +182,6 @@
+             >
+         </service>
+ 
+-        <service
+-            android:name="com.android.launcher3.stats.internal.service.AggregationIntentService"
+-            android:exported="false">
+-            <intent-filter>
+-               <action android:name="com.cyanogenmod.trebuchet.AGGREGATE_AND_TRACK" />
+-            </intent-filter>
+-        </service>
+-
+         <receiver
+             android:name="com.android.launcher3.WallpaperChangedReceiver">
+             <intent-filter>
+diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
+index 51222d0..c57c2df 100644
+--- a/src/com/android/launcher3/Launcher.java
++++ b/src/com/android/launcher3/Launcher.java
+@@ -1529,8 +1529,6 @@ public class Launcher extends Activity
+         Intent settings;
+         settings = new Intent(android.provider.Settings.ACTION_SETTINGS);
+         startActivity(settings);
+-        LauncherApplication.getLauncherStats().sendSettingsOpenedEvent(
+-                LauncherStats.ORIGIN_TREB_LONGPRESS);
+         if (mWorkspace.isInOverviewMode()) {
+             mWorkspace.exitOverviewMode(false);
+         }
+@@ -2232,7 +2230,6 @@ public class Launcher extends Activity
+         launcherInfo.hostView = null;
+         AppWidgetProviderInfo info = mAppWidgetManager.getAppWidgetInfo(launcherInfo.appWidgetId);
+         String packageName = info.providerInfo.packageName;
+-        LauncherApplication.getLauncherStats().sendWidgetRemoveEvent(packageName);
+     }
+ 
+     void showOutOfSpaceMessage(boolean isHotseatLayout) {
+@@ -2696,7 +2693,6 @@ public class Launcher extends Activity
+                     appWidgetInfo);
+             mWorkspace.removeExtraEmptyScreenDelayed(true, onComplete, delay, false);
+             String packageName = appWidgetInfo.providerInfo.packageName;
+-            LauncherApplication.getLauncherStats().sendWidgetAddEvent(packageName);
+         }
+     }
+ 
+@@ -2997,13 +2993,6 @@ public class Launcher extends Activity
+         } else if (tag instanceof AppInfo) {
+             AppInfo info = (AppInfo) tag;
+             startAppShortcutOrInfoActivity(v);
+-            LauncherApplication.getLauncherStats().sendAppLaunchEvent(
+-                    LauncherStats.ORIGIN_APPDRAWER, info.componentName.getPackageName());
+-            String packageName = info.getIntent().getComponent().getPackageName();
+-            if (LauncherStats.SETTINGS_PACKAGE_NAME.equals(packageName)) {
+-                LauncherApplication.getLauncherStats()
+-                        .sendSettingsOpenedEvent(LauncherStats.ORIGIN_APPDRAWER);
+-            }
+         } else if (tag instanceof LauncherAppWidgetInfo) {
+             if (v instanceof PendingAppWidgetHostView) {
+                 onClickPendingWidget((PendingAppWidgetHostView) v);
+@@ -3153,17 +3142,6 @@ public class Launcher extends Activity
+         if (mLauncherCallbacks != null) {
+             mLauncherCallbacks.onClickAppShortcut(v);
+         }
+-
+-        final ComponentName componentName = intent.getComponent();
+-        if (componentName != null) {
+-            String packageName = componentName.getPackageName();
+-            LauncherApplication.getLauncherStats().sendAppLaunchEvent(
+-                    LauncherStats.ORIGIN_HOMESCREEN, packageName);
+-            if (LauncherStats.SETTINGS_PACKAGE_NAME.equals(packageName)) {
+-                LauncherApplication.getLauncherStats().sendSettingsOpenedEvent(
+-                        LauncherStats.ORIGIN_HOMESCREEN);
+-            }
+-        }
+     }
+ 
+     private void startAppShortcutOrInfoActivity(View v) {
+diff --git a/src/com/android/launcher3/LauncherApplication.java b/src/com/android/launcher3/LauncherApplication.java
+index 3facb3c..83a1110 100644
+--- a/src/com/android/launcher3/LauncherApplication.java
++++ b/src/com/android/launcher3/LauncherApplication.java
+@@ -25,9 +25,6 @@ import android.content.IntentFilter;
+ import java.util.HashMap;
+ import java.util.Map;
+ 
+-import com.android.launcher3.stats.LauncherStats;
+-import com.android.launcher3.stats.internal.service.AggregationIntentService;
+-
+ public class LauncherApplication extends Application {
+     public static boolean LAUNCHER_SHOW_UNREAD_NUMBER;
+     public static boolean LAUNCHER_SHORTCUT_ENABLED;
+@@ -41,17 +38,6 @@ public class LauncherApplication extends Application {
+     private final String STK_APP_NAME = "StkTitle";
+     private final String STK_ACTIVITY_NAME = "StkActivity";
+ 
+-    private static LauncherStats sLauncherStats = null;
+-
+-    /**
+-     * Get the reference handle for LauncherStats commands
+-     *
+-     * @return {@link LauncherStats}
+-     */
+-    public static LauncherStats getLauncherStats() {
+-        return sLauncherStats;
+-    }
+-
+     @Override
+     public void onCreate() {
+         super.onCreate();
+@@ -66,8 +52,6 @@ public class LauncherApplication extends Application {
+         if (getResources().getBoolean(R.bool.config_launcher_stkAppRename)) {
+             registerAppNameChangeReceiver();
+         }
+-        sLauncherStats = LauncherStats.getInstance(this);
+-        AggregationIntentService.scheduleService(this);
+     }
+ 
+     private void registerAppNameChangeReceiver() {
+diff --git a/src/com/android/launcher3/LauncherModel.java b/src/com/android/launcher3/LauncherModel.java
+index 5470e17..e4ac931 100644
+--- a/src/com/android/launcher3/LauncherModel.java
++++ b/src/com/android/launcher3/LauncherModel.java
+@@ -60,7 +60,6 @@ import com.android.launcher3.compat.PackageInstallerCompat.PackageInstallInfo;
+ import com.android.launcher3.compat.UserHandleCompat;
+ import com.android.launcher3.compat.UserManagerCompat;
+ import com.android.launcher3.settings.SettingsProvider;
+-import com.android.launcher3.stats.internal.service.AggregationIntentService;
+ 
+ import java.lang.ref.WeakReference;
+ import java.net.URISyntaxException;
+@@ -1047,7 +1046,6 @@ public class LauncherModel extends BroadcastReceiver
+         int widgetCount = LauncherModel.sBgAppWidgets.size();
+         SharedPreferences prefs = context.getSharedPreferences(LauncherAppState
+                         .getSharedPreferencesKey(), Context.MODE_PRIVATE);
+-        prefs.edit().putInt(AggregationIntentService.PREF_KEY_WIDGET_COUNT, widgetCount).apply();
+     }
+ 
+     /**
+@@ -1211,7 +1209,6 @@ public class LauncherModel extends BroadcastReceiver
+         int pageCount = LauncherModel.sBgWorkspaceScreens.size();
+         SharedPreferences prefs = context.getSharedPreferences(LauncherAppState
+                         .getSharedPreferencesKey(), Context.MODE_PRIVATE);
+-        prefs.edit().putInt(AggregationIntentService.PREF_KEY_PAGE_COUNT, pageCount).apply();
+     }
+ 
+     /**
+diff --git a/src/com/android/launcher3/WallpaperChangedReceiver.java b/src/com/android/launcher3/WallpaperChangedReceiver.java
+index 0a6a7ef..79d806a 100644
+--- a/src/com/android/launcher3/WallpaperChangedReceiver.java
++++ b/src/com/android/launcher3/WallpaperChangedReceiver.java
+@@ -21,7 +21,6 @@ import android.content.Context;
+ import android.content.Intent;
+ 
+ import android.content.SharedPreferences;
+-import com.android.launcher3.stats.LauncherStats;
+ 
+ public class WallpaperChangedReceiver extends BroadcastReceiver {
+     public void onReceive(Context context, Intent data) {
+@@ -31,14 +30,6 @@ public class WallpaperChangedReceiver extends BroadcastReceiver {
+         SharedPreferences prefs = context.getSharedPreferences(LauncherAppState
+                         .getSharedPreferencesKey(), Context.MODE_PRIVATE);
+         boolean fromSelf = prefs.getBoolean(Launcher.LONGPRESS_CHANGE, false);
+-        if (fromSelf) {
+-            prefs.edit().putBoolean(Launcher.LONGPRESS_CHANGE, false).apply();
+-            LauncherApplication.getLauncherStats().sendWallpaperChangedEvent(
+-                    LauncherStats.ORIGIN_TREB_LONGPRESS);
+-        } else {
+-            LauncherApplication.getLauncherStats().sendWallpaperChangedEvent(
+-                    LauncherStats.ORIGIN_CHOOSER);
+-        }
+-
++        prefs.edit().putBoolean(Launcher.LONGPRESS_CHANGE, false).apply();
+     }
+ }
+diff --git a/src/com/android/launcher3/stats/external/StatsUtil.java b/src/com/android/launcher3/stats/external/StatsUtil.java
+deleted file mode 100644
+index 697df54..0000000
+--- a/src/com/android/launcher3/stats/external/StatsUtil.java
++++ /dev/null
+@@ -1,117 +0,0 @@
+-/*
+- *  Copyright (c) 2015. The CyanogenMod Project
+- *
+- *  Licensed under the Apache License, Version 2.0 (the "License");
+- *  you may not use this file except in compliance with the License.
+- *  You may obtain a copy of the License at
+- *
+- *       http://www.apache.org/licenses/LICENSE-2.0
+- *
+- *  Unless required by applicable law or agreed to in writing, software
+- *  distributed under the License is distributed on an "AS IS" BASIS,
+- *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- *  See the License for the specific language governing permissions and
+- *  limitations under the License.
+- */
+-
+-package com.android.launcher3.stats.external;
+-
+-import android.content.ComponentName;
+-import android.content.Context;
+-import android.content.Intent;
+-import android.content.pm.ApplicationInfo;
+-import android.content.pm.PackageInfo;
+-import android.content.pm.PackageManager;
+-import android.os.Bundle;
+-import android.util.Log;
+-import com.android.launcher3.stats.util.Logger;
+-
+-/**
+- * StatsUtil
+- * <pre>
+- *     Utility for interfacing with CyanogenStats
+- * </pre>
+- */
+-public class StatsUtil {
+-
+-    // Tag and logging
+-    private static final String TAG = StatsUtil.class.getSimpleName();
+-
+-    // Constants
+-    private static final String KEY_TRACKING_ID = "tracking_id";
+-    private static final String ANALYTIC_INTENT = "com.cyngn.stats.action.SEND_ANALYTIC_EVENT";
+-    private static final String STATS_PACKAGE = "com.cyngn.stats";
+-
+-    /**
+-     * Checks if stats collection is enabled
+-     *
+-     * @param context {@link android.content.Context}
+-     * @return {@link java.lang.Boolean}
+-     * @throws IllegalArgumentException {@link IllegalArgumentException}
+-     */
+-    public static boolean isStatsCollectionEnabled(Context context)
+-            throws IllegalArgumentException {
+-        return isStatsPackageInstalledAndSystemApp(context);
+-    }
+-
+-    /**
+-     * Checks if the stats package is installed
+-     *
+-     * @param context {@link android.content.Context}
+-     * @return {@link Boolean {@link Boolean {@link Boolean {@link Boolean}}}}
+-     */
+-    private static boolean isStatsPackageInstalledAndSystemApp(Context context)
+-            throws IllegalArgumentException {
+-        if (context == null) {
+-            throw new IllegalArgumentException("'context' cannot be null!");
+-        }
+-        try {
+-            PackageInfo pi = context.getPackageManager().getPackageInfo(STATS_PACKAGE, 0);
+-            boolean isSystemApp = (pi.applicationInfo.flags &
+-                    (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+-            return pi.applicationInfo.enabled && isSystemApp;
+-        } catch (PackageManager.NameNotFoundException e) {
+-            Log.e(TAG, "stats not found!");
+-            return false;
+-        }
+-    }
+-
+-    /**
+-     * Send an event to CyangenStats
+-     *
+-     * @param context        {@link Context} not null
+-     * @param trackingBundle {@link Bundle}
+-     * @throws IllegalArgumentException
+-     */
+-    public static void sendEvent(Context context, Bundle trackingBundle)
+-            throws IllegalArgumentException {
+-        if (context == null) {
+-            throw new IllegalArgumentException("'context' cannot be null!");
+-        }
+-        if (trackingBundle == null) {
+-            throw new IllegalArgumentException("'trackingBundle' cannot be null!");
+-        }
+-        if (!isStatsCollectionEnabled(context)) {
+-            Logger.logd(TAG, "Stats collection: DISABLED!");
+-            return;
+-        }
+-        Logger.logd(TAG, "Stats collection: ENABLED!");
+-
+-        Intent newIntent = new Intent(ANALYTIC_INTENT);
+-
+-        if (!trackingBundle.containsKey(KEY_TRACKING_ID)) {
+-            Logger.logd(TAG, "No tracking id in bundle");
+-            return;
+-        } else {
+-            if (trackingBundle.containsKey(TrackingBundle.KEY_EVENT_CATEGORY)
+-                    && trackingBundle.containsKey(TrackingBundle.KEY_EVENT_ACTION)) {
+-                Logger.logd(TAG, trackingBundle.toString());
+-                newIntent.putExtras(trackingBundle);
+-                context.sendBroadcast(newIntent);
+-            } else {
+-                Logger.logd(TAG, "Not a valid tracking bundle");
+-            }
+-        }
+-    }
+-
+-}
+diff --git a/src/com/android/launcher3/stats/internal/service/AggregationIntentService.java b/src/com/android/launcher3/stats/internal/service/AggregationIntentService.java
+deleted file mode 100644
+index cd9eaf7..0000000
+--- a/src/com/android/launcher3/stats/internal/service/AggregationIntentService.java
++++ /dev/null
+@@ -1,232 +0,0 @@
+-/*
+- *  Copyright (c) 2015. The CyanogenMod Project
+- *
+- *  Licensed under the Apache License, Version 2.0 (the "License");
+- *  you may not use this file except in compliance with the License.
+- *  You may obtain a copy of the License at
+- *
+- *       http://www.apache.org/licenses/LICENSE-2.0
+- *
+- *  Unless required by applicable law or agreed to in writing, software
+- *  distributed under the License is distributed on an "AS IS" BASIS,
+- *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- *  See the License for the specific language governing permissions and
+- *  limitations under the License.
+- */
+-
+-package com.android.launcher3.stats.internal.service;
+-
+-import android.app.AlarmManager;
+-import android.app.IntentService;
+-import android.app.PendingIntent;
+-import android.content.ComponentName;
+-import android.content.Context;
+-import android.content.Intent;
+-import android.content.IntentFilter;
+-import android.content.SharedPreferences;
+-import android.content.pm.PackageManager;
+-import android.os.Bundle;
+-import android.preference.PreferenceManager;
+-import android.util.Log;
+-import com.android.launcher3.LauncherAppState;
+-import com.android.launcher3.LauncherApplication;
+-import com.android.launcher3.stats.external.StatsUtil;
+-import com.android.launcher3.stats.external.TrackingBundle;
+-import com.android.launcher3.stats.internal.db.DatabaseHelper;
+-import com.android.launcher3.stats.internal.model.CountAction;
+-import com.android.launcher3.stats.internal.model.CountOriginByPackageAction;
+-import com.android.launcher3.stats.internal.model.ITrackingAction;
+-import com.android.launcher3.stats.internal.model.TrackingEvent;
+-import com.android.launcher3.stats.util.Logger;
+-
+-import java.util.ArrayList;
+-import java.util.List;
+-
+-/**
+- * <pre>
+- *     Service that starts on a timer and handles aggregating events and sending them to
+- *     CyanogenStats
+- * </pre>
+- *
+- * @see {@link IntentService}
+- */
+-public class AggregationIntentService extends IntentService {
+-
+-    // Constants
+-    private static final String TAG = AggregationIntentService.class.getSimpleName();
+-    private static final String TRACKING_ID = "com.cyanogenmod.trebuchet";
+-    public static final String ACTION_AGGREGATE_AND_TRACK =
+-            "com.cyanogenmod.trebuchet.AGGREGATE_AND_TRACK";
+-    private static final List<ITrackingAction> TRACKED_ACTIONS = new ArrayList<ITrackingAction>() {
+-        {
+-            add(new CountAction());
+-            add(new CountOriginByPackageAction());
+-        }
+-    };
+-    private static final int INVALID_COUNT = -1;
+-    private static final String KEY_LAST_TIME_RAN = "last_time_stats_ran";
+-    public static final String PREF_KEY_PAGE_COUNT = "page_count";
+-    public static final String PREF_KEY_WIDGET_COUNT = "widget_count";
+-
+-    // Members
+-    private DatabaseHelper mDatabaseHelper = null;
+-    private int mInstanceId = -1;
+-    private SharedPreferences mPrefs = null;
+-
+-    /**
+-     * Creates an IntentService.  Invoked by your subclass's constructor.
+-     */
+-    public AggregationIntentService() {
+-        super(AggregationIntentService.class.getSimpleName());
+-    }
+-
+-    @Override
+-    protected void onHandleIntent(Intent intent) {
+-        if (!isTrebuchetDefaultLauncher()) {
+-            // Cancel repeating schedule
+-            unscheduleService();
+-            // don't return b/c we still want to upload whatever metrics are left.
+-        }
+-        String action = intent.getAction();
+-        if (ACTION_AGGREGATE_AND_TRACK.equals(action)) {
+-            mPrefs = getSharedPreferences(LauncherAppState.getSharedPreferencesKey(),
+-                    Context.MODE_PRIVATE);
+-            mPrefs.edit().putLong(KEY_LAST_TIME_RAN, System.currentTimeMillis()).apply();
+-            mInstanceId = (int) System.currentTimeMillis();
+-            mDatabaseHelper = DatabaseHelper.createInstance(this);
+-            performAggregation();
+-            deleteTrackingEventsForInstance();
+-            handleNonEventMetrics();
+-        }
+-    }
+-
+-    private void performAggregation() {
+-
+-        // Iterate available categories
+-        for (TrackingEvent.Category category : TrackingEvent.Category.values()) {
+-
+-            // Fetch the events from the database based on the category
+-            List<TrackingEvent> eventList =
+-                    mDatabaseHelper.getTrackingEventsByCategory(mInstanceId, category);
+-
+-            Logger.logd(TAG, "Event list size: " + eventList.size());
+-            // Short circuit if no events for the category
+-            if (eventList.size() < 1) {
+-                continue;
+-            }
+-
+-            // Now crunch the data into actionable events for the server
+-            for (ITrackingAction action : TRACKED_ACTIONS) {
+-                try {
+-                    for (Bundle bundle : action.createTrackingBundles(TRACKING_ID, category,
+-                            eventList)) {
+-                        performTrackingCall(bundle);
+-                    }
+-                } catch (NullPointerException e) {
+-                    Log.e(TAG, "NPE fetching bundle list!", e);
+-                } catch (IllegalArgumentException e) {
+-                    Log.e(TAG, "Illegal argument!", e);
+-                }
+-            }
+-
+-        }
+-    }
+-
+-    private void deleteTrackingEventsForInstance() {
+-        mDatabaseHelper.deleteEventsByInstanceId(mInstanceId);
+-    }
+-
+-    /**
+-     * These are metrics that are not event based and need a snapshot every INTERVAL
+-     */
+-    private void handleNonEventMetrics() {
+-        sendPageCountStats();
+-        sendWidgetCountStats();
+-
+-    }
+-
+-    private void sendPageCountStats() {
+-        int pageCount = mPrefs.getInt(PREF_KEY_PAGE_COUNT, INVALID_COUNT);
+-        if (pageCount == INVALID_COUNT) {
+-            return;
+-        }
+-        Bundle bundle = TrackingBundle
+-                .createTrackingBundle(TRACKING_ID, TrackingEvent.Category.HOMESCREEN_PAGE.name(),
+-                        "count");
+-        bundle.putString(TrackingEvent.KEY_VALUE, String.valueOf(pageCount));
+-        StatsUtil.sendEvent(this, bundle);
+-    }
+-
+-    private void sendWidgetCountStats() {
+-        int widgetCount = mPrefs.getInt(PREF_KEY_WIDGET_COUNT, INVALID_COUNT);
+-        if (widgetCount == INVALID_COUNT) {
+-            return;
+-        }
+-        Bundle bundle = TrackingBundle
+-                .createTrackingBundle(TRACKING_ID, TrackingEvent.Category.WIDGET.name(), "count");
+-        bundle.putString(TrackingEvent.KEY_VALUE, String.valueOf(widgetCount));
+-        StatsUtil.sendEvent(this, bundle);
+-    }
+-
+-    private void performTrackingCall(Bundle bundle) throws IllegalArgumentException {
+-        StatsUtil.sendEvent(this, bundle);
+-    }
+-
+-    private void unscheduleService() {
+-        Intent intent = new Intent(this, AggregationIntentService.class);
+-        intent.setAction(ACTION_AGGREGATE_AND_TRACK);
+-        PendingIntent pi = PendingIntent.getService(this, 0, intent,
+-                PendingIntent.FLAG_UPDATE_CURRENT);
+-        AlarmManager alarmManager = (AlarmManager) this.getSystemService(Context.ALARM_SERVICE);
+-        alarmManager.cancel(pi);
+-    }
+-
+-    private boolean isTrebuchetDefaultLauncher() {
+-        final IntentFilter filter = new IntentFilter(Intent.ACTION_MAIN);
+-        filter.addCategory(Intent.CATEGORY_HOME);
+-
+-        List<IntentFilter> filters = new ArrayList<IntentFilter>();
+-        filters.add(filter);
+-
+-        final String myPackageName = getPackageName();
+-        List<ComponentName> activities = new ArrayList<ComponentName>();
+-        final PackageManager packageManager = getPackageManager();
+-
+-        // You can use name of your package here as third argument
+-        packageManager.getPreferredActivities(filters, activities, null);
+-
+-        for (ComponentName activity : activities) {
+-            if (myPackageName.equals(activity.getPackageName())) {
+-                Logger.logd(TAG, "Trebuchet IS default launcher!");
+-                return true;
+-            }
+-        }
+-        Logger.logd(TAG, "Trebuchet IS NOT default launcher!");
+-        return false;
+-    }
+-
+-    private static final long ALARM_INTERVAL = 86400000; // 1 day
+-
+-    /**
+-     * Schedule an alarm service, will cancel existing
+-     *
+-     * @param context {@link Context}
+-     * @throws IllegalArgumentException {@link IllegalArgumentException}
+-     */
+-    public static void scheduleService(Context context) throws IllegalArgumentException {
+-        if (context == null) {
+-            throw new IllegalArgumentException("'context' cannot be null!");
+-        }
+-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+-        long lastTimeRan = prefs.getLong(KEY_LAST_TIME_RAN, 0);
+-        Intent intent = new Intent(context, AggregationIntentService.class);
+-        intent.setAction(ACTION_AGGREGATE_AND_TRACK);
+-        PendingIntent pi = PendingIntent.getService(context, 0, intent,
+-                PendingIntent.FLAG_UPDATE_CURRENT);
+-        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+-        alarmManager.cancel(pi);
+-        alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, lastTimeRan + ALARM_INTERVAL,
+-                ALARM_INTERVAL, pi);
+-    }
+-
+-}
+-- 
+2.56.1
+

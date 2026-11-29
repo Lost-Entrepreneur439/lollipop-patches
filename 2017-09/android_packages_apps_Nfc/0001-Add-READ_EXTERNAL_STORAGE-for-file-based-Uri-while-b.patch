@@ -1,0 +1,79 @@
+From f441f4748bfaa959e9d6b0380c0dec3330b37f7a Mon Sep 17 00:00:00 2001
+From: Ruchi Kandoi <kandoiruchi@google.com>
+Date: Sat, 3 Jun 2017 00:01:00 +0200
+Subject: [PATCH] Add READ_EXTERNAL_STORAGE for file based Uri while beaming.
+
+Test: PoC application
+Bug: 37287958
+Change-Id: I7f5a2f32a053f0448726aec9f8b524f914c0d8df
+Signed-off-by: Ruchi Kandoi <kandoiruchi@google.com>
+(cherry picked from commit dc54140e12f441c9d7c1b5be5337d6b16bfa32e4)
+---
+ src/com/android/nfc/BeamShareActivity.java | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/src/com/android/nfc/BeamShareActivity.java b/src/com/android/nfc/BeamShareActivity.java
+index 10f6632..f8d9889 100644
+--- a/src/com/android/nfc/BeamShareActivity.java
++++ b/src/com/android/nfc/BeamShareActivity.java
+@@ -19,6 +19,8 @@ package com.android.nfc;
+ import java.util.ArrayList;
+ 
+ import android.app.Activity;
++import android.app.ActivityManager;
++import android.app.ActivityManagerNative;
+ import android.app.AlertDialog;
+ import android.content.BroadcastReceiver;
+ import android.content.Context;
+@@ -26,6 +28,7 @@ import android.content.DialogInterface;
+ import android.content.ClipData;
+ import android.content.Intent;
+ import android.content.IntentFilter;
++import android.content.pm.PackageManager;
+ import android.net.Uri;
+ import android.nfc.BeamShareData;
+ import android.nfc.NdefMessage;
+@@ -33,8 +36,11 @@ import android.nfc.NdefRecord;
+ import android.nfc.NfcAdapter;
+ import android.os.Bundle;
+ import android.os.UserHandle;
++import android.os.RemoteException;
+ import android.util.Log;
+ import android.webkit.URLUtil;
++import android.util.EventLog;
++import android.Manifest.permission;
+ 
+ import com.android.internal.R;
+ 
+@@ -195,6 +201,14 @@ public class BeamShareActivity extends Activity {
+             int numValidUris = 0;
+             for (Uri uri : mUris) {
+                 try {
++                    int uid = ActivityManagerNative.getDefault().getLaunchedFromUid(getActivityToken());
++                    if (uri.getScheme().equalsIgnoreCase("file") &&
++                            getApplicationContext().checkPermission(permission.READ_EXTERNAL_STORAGE, -1, uid) !=
++                            PackageManager.PERMISSION_GRANTED) {
++                        Log.e(TAG, "File based Uri doesn't have External Storage Permission.");
++                        EventLog.writeEvent(0x534e4554, "37287958", uid, uri.getPath());
++                        break;
++                    }
+                     grantUriPermission("com.android.nfc", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                     uriArray[numValidUris++] = uri;
+                     if (DBG) Log.d(TAG, "Found uri: " + uri);
+@@ -202,9 +216,12 @@ public class BeamShareActivity extends Activity {
+                     Log.e(TAG, "Security exception granting uri permission to NFC process.");
+                     numValidUris = 0;
+                     break;
++                } catch (RemoteException e) {
++                    Log.e(TAG, "Remote exception accessing uid of the calling process.");
++                    break;
+                 }
+             }
+-            if (numValidUris > 0) {
++            if (numValidUris != 0 && numValidUris == mUris.size()) {
+                 shareData = new BeamShareData(null, uriArray, UserHandle.CURRENT, 0);
+             } else {
+                 // No uris left
+-- 
+2.56.1
+

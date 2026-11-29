@@ -1,0 +1,75 @@
+From d59080c6599d03486f26a6f309c806c6122baa40 Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Sat, 17 Jun 2017 00:00:35 +0200
+Subject: [PATCH 2/3] Remove Google Play Services dependency, part 2 use of
+ cmsdk PackageManagerUtils class for full backport
+
+Change-Id: Iac81cac852d75b22f930dc8ad085b0d2ee48e11c
+---
+ Android.mk                                           |  3 +++
+ proguard.flags                                       | 12 ++++++++++++
+ .../lockclock/weather/WeatherUpdateService.java      |  7 +++++++
+ 3 files changed, 22 insertions(+)
+
+diff --git a/Android.mk b/Android.mk
+index 0ba0df6..89d3be1 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -29,6 +29,9 @@ LOCAL_AAPT_FLAGS := --auto-add-overlay
+ LOCAL_STATIC_JAVA_LIBRARIES := \
+     org.cyanogenmod.platform.sdk 
+ 
++LOCAL_JAVA_LIBRARIES += \
++    org.cyanogenmod.platform.internal
++
+ include $(BUILD_PACKAGE)
+ 
+ 
+diff --git a/proguard.flags b/proguard.flags
+index 933b849..ca6729d 100644
+--- a/proguard.flags
++++ b/proguard.flags
+@@ -1,3 +1,15 @@
+ -keep class com.cyanogenmod.lockclock.preference.Preferences {
+   *;
+ }
++
++-keep class * extends java.util.ListResourceBundle {
++    protected Object[][] getContents();
++}
++
++# Needed for Parcelable/SafeParcelable Creators to not get stripped
++-keepnames class * implements android.os.Parcelable {
++    public static final ** CREATOR;
++}
++
++-dontwarn cyanogenmod.**
++-keep class cyanogenmod.app.** { *; }
+diff --git a/src/com/cyanogenmod/lockclock/weather/WeatherUpdateService.java b/src/com/cyanogenmod/lockclock/weather/WeatherUpdateService.java
+index 6625829..190852c 100644
+--- a/src/com/cyanogenmod/lockclock/weather/WeatherUpdateService.java
++++ b/src/com/cyanogenmod/lockclock/weather/WeatherUpdateService.java
+@@ -35,6 +35,8 @@ import android.os.SystemClock;
+ import android.text.TextUtils;
+ import android.util.Log;
+ 
++import org.cyanogenmod.internal.util.PackageManagerUtils;
++
+ import com.cyanogenmod.lockclock.ClockWidgetProvider;
+ import com.cyanogenmod.lockclock.misc.Constants;
+ import com.cyanogenmod.lockclock.misc.Preferences;
+@@ -186,6 +188,11 @@ public class WeatherUpdateService extends Service {
+                 String locationProvider = lm.getBestProvider(sLocationCriteria, true);
+                 if (TextUtils.isEmpty(locationProvider)) {
+                     Log.e(TAG, "No available location providers matching criteria.");
++                } else if (PackageManagerUtils.isAppInstalled(mContext, "com.google.android.gms")
++                        && locationProvider.equals(LocationManager.GPS_PROVIDER)) {
++                    // Since Google Play services is available,
++                    // let's conserve battery power and not depend on the device's GPS.
++                    Log.i(TAG, "Google Play Services available; Ignoring GPS provider.");
+                 } else {
+                     WeatherLocationListener.registerIfNeeded(mContext, locationProvider);
+                 }
+-- 
+2.56.1
+

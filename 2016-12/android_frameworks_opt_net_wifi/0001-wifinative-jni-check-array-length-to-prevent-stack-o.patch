@@ -1,0 +1,41 @@
+From f79c5acb02e19d7729cd112b51cc79aa79d6294b Mon Sep 17 00:00:00 2001
+From: Ningyuan Wang <nywang@google.com>
+Date: Thu, 6 Oct 2016 13:29:45 -0700
+Subject: [PATCH] wifinative jni: check array length to prevent stack overflow
+
+params.ap is an array with length MAX_HOTLIST_APS == 128
+We should check that params.num_bssid does not exceed this value,
+otherwise this could be a stack overflow security vulnerability.
+
+CTS will be added in another CL.
+
+Bug: 31856351
+Change-Id: I807f349ceef5c2f5a46eec87515d3550f8288739
+Test: compile, unit tests, manual test
+Test: SafetyNet log not triggered under non-exploit conditions
+Test: POC executable does not crash wifi anymore.
+---
+ service/jni/com_android_server_wifi_WifiNative.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/service/jni/com_android_server_wifi_WifiNative.cpp b/service/jni/com_android_server_wifi_WifiNative.cpp
+index d3fa451..f07aae1 100644
+--- a/service/jni/com_android_server_wifi_WifiNative.cpp
++++ b/service/jni/com_android_server_wifi_WifiNative.cpp
+@@ -691,6 +691,13 @@ static jboolean android_net_wifi_setHotlist(
+         return false;
+     }
+ 
++    if (params.num_ap >
++            static_cast<int>(sizeof(params.ap) / sizeof(params.ap[0]))) {
++        ALOGE("setHotlist array length is too long");
++        android_errorWriteLog(0x534e4554, "31856351");
++        return false;
++    }
++
+     for (int i = 0; i < params.num_ap; i++) {
+         jobject objAp = env->GetObjectArrayElement(array, i);
+ 
+-- 
+2.56.1
+

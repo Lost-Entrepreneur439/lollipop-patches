@@ -1,0 +1,26 @@
+From 0fc880b62f2a755c803a7827fde2661ed298e4d1 Mon Sep 17 00:00:00 2001
+From: Evelyn <evelynt@lineageos.org>
+Date: Fri, 27 Nov 2026 15:33:11 -0330
+Subject: [PATCH] Update security patch level to 2017-02-01.
+
+Change-Id: I8d9bf255987cd583a63be65787114c20df7052b9
+---
+ core/version_defaults.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/version_defaults.mk b/core/version_defaults.mk
+index 7536939..e78cf97 100644
+--- a/core/version_defaults.mk
++++ b/core/version_defaults.mk
+@@ -73,7 +73,7 @@ ifeq "" "$(PLATFORM_SECURITY_PATCH)"
+   # Can be an arbitrary string, but must be a single word.
+   #
+   # If there is no $PLATFORM_SECURITY_PATCH set, keep it empty.
+-  PLATFORM_SECURITY_PATCH := 2017-01-01
++  PLATFORM_SECURITY_PATCH := 2017-02-01
+ endif
+ 
+ ifeq "" "$(PLATFORM_BASE_OS)"
+-- 
+2.56.1
+

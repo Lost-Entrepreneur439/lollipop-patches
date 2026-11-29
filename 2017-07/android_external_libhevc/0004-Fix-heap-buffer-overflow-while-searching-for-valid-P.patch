@@ -1,0 +1,35 @@
+From 398efc12d49d55dd6c9c8f7b5b7a522278358153 Mon Sep 17 00:00:00 2001
+From: Harish Mahendrakar <harish.mahendrakar@ittiam.com>
+Date: Mon, 15 May 2017 18:51:18 +0530
+Subject: [PATCH 4/4] Fix heap buffer overflow while searching for valid PPS
+
+Bug: 37094889
+Test: Tested POC on ASAN build
+Change-Id: Id4e52cd10a4d5eac015efe4b752162dc39cc30b8
+(cherry picked from commit 520465122804c4022edd0c8c3c54a93fb4cba613)
+---
+ decoder/ihevcd_parse_slice_header.c | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/decoder/ihevcd_parse_slice_header.c b/decoder/ihevcd_parse_slice_header.c
+index 302899a..3443519 100644
+--- a/decoder/ihevcd_parse_slice_header.c
++++ b/decoder/ihevcd_parse_slice_header.c
+@@ -257,10 +257,11 @@ IHEVCD_ERROR_T ihevcd_parse_slice_header(codec_t *ps_codec,
+     {
+         pps_t *ps_pps_ref = ps_codec->ps_pps_base;
+         while(0 == ps_pps_ref->i1_pps_valid)
++        {
+             ps_pps_ref++;
+-
+-        if((ps_pps_ref - ps_codec->ps_pps_base >= MAX_PPS_CNT - 1))
+-            return IHEVCD_INVALID_HEADER;
++            if((ps_pps_ref - ps_codec->ps_pps_base >= MAX_PPS_CNT - 1))
++                return IHEVCD_INVALID_HEADER;
++        }
+ 
+         ihevcd_copy_pps(ps_codec, pps_id, ps_pps_ref->i1_pps_id);
+     }
+-- 
+2.56.1
+

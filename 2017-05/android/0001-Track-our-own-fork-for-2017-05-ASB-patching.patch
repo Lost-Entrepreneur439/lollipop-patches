@@ -1,0 +1,28 @@
+From 17178f71c0eb13ea7f17c6661cc5a484fb2a9f92 Mon Sep 17 00:00:00 2001
+From: Evelyn <evelynt@lineageos.org>
+Date: Sun, 29 Nov 2026 10:13:42 -0330
+Subject: [PATCH] Track our own fork for 2017-05 ASB patching
+
+* external/giflib
+
+Change-Id: I2f6b3d1ae5ef6ca1e337204c039e803140f43509
+---
+ default.xml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/default.xml b/default.xml
+index aa45321..1528e45 100644
+--- a/default.xml
++++ b/default.xml
+@@ -152,7 +152,7 @@
+   <project path="external/fuse" name="LineageOS/android_external_fuse" />
+   <project path="external/gcc-demangle" name="platform/external/gcc-demangle" groups="pdk" remote="aosp" />
+   <project path="external/genext2fs" name="platform/external/genext2fs" groups="pdk-cw-fs" remote="aosp" />
+-  <project path="external/giflib" name="platform/external/giflib" groups="pdk-cw-fs,qcom_msm8x26" remote="aosp" />
++  <project path="external/giflib" name="LineageOS/android_external_giflib" groups="pdk-cw-fs,qcom_msm8x26" />
+   <project path="external/glide" name="platform/external/glide" remote="aosp" />
+   <project path="external/google" name="LineageOS/android_external_google" />
+   <project path="external/google-diff-match-patch" name="platform/external/google-diff-match-patch" groups="pdk-cw-fs" remote="aosp" />
+-- 
+2.56.1
+

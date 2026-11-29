@@ -1,0 +1,36 @@
+From 60513fa22f72eb3b94f2e8a6180e72132266ef15 Mon Sep 17 00:00:00 2001
+From: David Benjamin <davidben@google.com>
+Date: Thu, 16 Jun 2016 14:58:36 -0400
+Subject: [PATCH] Always use Fermat's Little Theorem in ecdsa_sign_setup.
+
+The case where ec_group_get_mont_data is NULL is only for arbitrary groups
+which we now require to be prime order. BN_mod_exp_mont is fine with a NULL
+BN_MONT_CTX. It will just compute it. Saves a bit of special-casing.
+
+Also don't mark p-2 as BN_FLG_CONSTTIME as the exponent is public anyway.
+
+(cherry picked from commit 8cf79af7d1497c07bd684764b96c9659e7b32ae1)
+
+Bug: 33752052
+Change-Id: Iedaf2f40028ef703078262ae5e971cc715d49866
+(cherry picked from commit 5e7ef724aead3c33184f34ac7c684e9c2a859b87)
+---
+ crypto/ecdsa/ecs_ossl.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/crypto/ecdsa/ecs_ossl.c b/crypto/ecdsa/ecs_ossl.c
+index 325aca8..74e0146 100644
+--- a/crypto/ecdsa/ecs_ossl.c
++++ b/crypto/ecdsa/ecs_ossl.c
+@@ -172,6 +172,8 @@ static int ecdsa_sign_setup(EC_KEY *eckey, BN_CTX *ctx_in,
+ 		if (BN_num_bits(k) <= BN_num_bits(order))
+ 			if (!BN_add(k, k, order)) goto err;
+ 
++        BN_set_flags(k, BN_FLG_CONSTTIME);
++
+ 		/* compute r the x-coordinate of generator * k */
+ 		if (!EC_POINT_mul(group, tmp_point, k, NULL, NULL, ctx))
+ 		{
+-- 
+2.56.1
+

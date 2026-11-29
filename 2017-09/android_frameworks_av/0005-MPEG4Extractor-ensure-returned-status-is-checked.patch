@@ -1,0 +1,144 @@
+From 39c631cdd50fe1d5d1bfa4de9194f5e49cb66b1e Mon Sep 17 00:00:00 2001
+From: Wei Jia <wjia@google.com>
+Date: Tue, 14 Feb 2017 17:07:24 -0800
+Subject: [PATCH 05/10] MPEG4Extractor: ensure returned status is checked.
+
+Also fix handling of zero atom size in MPEG4Source::parseChunk.
+IDataSource: ensure readAt returns correct status.
+Test: manually test with mediaplayer.
+Bug: 34718515
+Change-Id: I1219ec579aa0876dc1230e36af46b158b84c6d77
+
+(cherry picked from commit ff1fb4d5cdd3b2b28c69edd8cd3021e335ca381a)
+(cherry picked from commit 371561214467f848496928914f771703d6c331e6)
+
+Change-Id: I51546975ac0992cff7cf890a71a177e1058ed613
+---
+ media/libstagefright/MPEG4Extractor.cpp | 52 ++++++++++++++++++++++---
+ 1 file changed, 47 insertions(+), 5 deletions(-)
+
+diff --git a/media/libstagefright/MPEG4Extractor.cpp b/media/libstagefright/MPEG4Extractor.cpp
+index 73d2d6c..a7eee36 100644
+--- a/media/libstagefright/MPEG4Extractor.cpp
++++ b/media/libstagefright/MPEG4Extractor.cpp
+@@ -117,6 +117,7 @@ public:
+                 Vector<SidxEntry> &sidx,
+                 const Trex *trex,
+                 off64_t firstMoofOffset);
++    virtual status_t init();
+ 
+     virtual status_t start(MetaData *params = NULL);
+     virtual status_t stop();
+@@ -3023,9 +3024,13 @@ sp<MediaSource> MPEG4Extractor::getTrack(size_t index) {
+ 
+     ALOGV("getTrack called, pssh: %zu", mPssh.size());
+ 
+-    return new MPEG4Source(this,
++    sp<MPEG4Source> source =  new MPEG4Source(this,
+             track->meta, mDataSource, track->timescale, track->sampleTable,
+             mSidxEntries, trex, mMoofOffset);
++    if (source->init() != OK) {
++        return NULL;
++    }
++    return source;
+ }
+ 
+ // static
+@@ -3410,6 +3415,7 @@ MPEG4Source::MPEG4Source(
+       mTrex(trex),
+       mFirstMoofOffset(firstMoofOffset),
+       mCurrentMoofOffset(firstMoofOffset),
++      mNextMoofOffset(-1),
+       mCurrentTime(0),
+       mCurrentSampleInfoAllocSize(0),
+       mCurrentSampleInfoSizes(NULL),
+@@ -3477,10 +3483,14 @@ MPEG4Source::MPEG4Source(
+ 
+     CHECK(format->findInt32(kKeyTrackID, &mTrackId));
+ 
++}
++
++status_t MPEG4Source::init() {
+     if (mFirstMoofOffset != 0) {
+         off64_t offset = mFirstMoofOffset;
+-        parseChunk(&offset);
++        return parseChunk(&offset);
+     }
++    return OK;
+ }
+ 
+ MPEG4Source::~MPEG4Source() {
+@@ -3604,9 +3614,30 @@ status_t MPEG4Source::parseChunk(off64_t *offset) {
+                     }
+                     chunk_size = ntohl(hdr[0]);
+                     chunk_type = ntohl(hdr[1]);
++                    if (chunk_size == 1) {
++                        // ISO/IEC 14496-12:2012, 8.8.4 Movie Fragment Box, moof is a Box
++                        // which is defined in 4.2 Object Structure.
++                        // When chunk_size==1, 8 bytes follows as "largesize".
++                        if (mDataSource->readAt(*offset + 8, &chunk_size, 8) < 8) {
++                            return ERROR_IO;
++                        }
++                        chunk_size = ntoh64(chunk_size);
++                        if (chunk_size < 16) {
++                            // The smallest valid chunk is 16 bytes long in this case.
++                            return ERROR_MALFORMED;
++                        }
++                    } else if (chunk_size == 0) {
++                        // next box extends to end of file.
++                    } else if (chunk_size < 8) {
++                        // The smallest valid chunk is 8 bytes long in this case.
++                        return ERROR_MALFORMED;
++                    }
++
+                     if (chunk_type == FOURCC('m', 'o', 'o', 'f')) {
+                         mNextMoofOffset = *offset;
+                         break;
++                    } else if (chunk_size == 0) {
++                        break;
+                     }
+                     *offset += chunk_size;
+                 }
+@@ -4471,17 +4502,25 @@ status_t MPEG4Source::fragmentedRead(
+                 totalOffset += se->mSize;
+             }
+             mCurrentMoofOffset = totalOffset;
++            mNextMoofOffset = -1;
+             mCurrentSamples.clear();
+             mCurrentSampleIndex = 0;
+-            parseChunk(&totalOffset);
++            status_t err = parseChunk(&totalOffset);
++            if (err != OK) {
++                return err;
++            }
+             mCurrentTime = totalTime * mTimescale / 1000000ll;
+         } else {
+             // without sidx boxes, we can only seek to 0
+             mCurrentMoofOffset = mFirstMoofOffset;
++            mNextMoofOffset = -1;
+             mCurrentSamples.clear();
+             mCurrentSampleIndex = 0;
+             off64_t tmp = mCurrentMoofOffset;
+-            parseChunk(&tmp);
++            status_t err = parseChunk(&tmp);
++            if (err != OK) {
++                return err;
++            }
+             mCurrentTime = 0;
+         }
+ 
+@@ -4510,7 +4549,10 @@ status_t MPEG4Source::fragmentedRead(
+             mCurrentMoofOffset = nextMoof;
+             mCurrentSamples.clear();
+             mCurrentSampleIndex = 0;
+-            parseChunk(&nextMoof);
++            status_t err = parseChunk(&nextMoof);
++            if (err != OK) {
++                return err;
++            }
+             if (mCurrentSampleIndex >= mCurrentSamples.size()) {
+                 return ERROR_END_OF_STREAM;
+             }
+-- 
+2.56.1
+

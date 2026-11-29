@@ -1,0 +1,27 @@
+From 98ba01fa11f77ef82a0ea4e3fe40ba7a96541f26 Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Mon, 3 Jul 2017 13:18:09 +0200
+Subject: [PATCH 5/6] Fix: cmstats 'org.cyanogenmod.internal.logging' not
+ needed in cm-12.1 build
+
+Change-Id: Ie0896609115f093dbf7902041da396b3603420e5
+---
+ src/com/android/settings/cmstats/AnonymousStats.java | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/src/com/android/settings/cmstats/AnonymousStats.java b/src/com/android/settings/cmstats/AnonymousStats.java
+index 1e15af7..95e7e09 100644
+--- a/src/com/android/settings/cmstats/AnonymousStats.java
++++ b/src/com/android/settings/cmstats/AnonymousStats.java
+@@ -24,8 +24,6 @@ import android.os.Bundle;
+ import com.android.settings.R;
+ import com.android.settings.SettingsPreferenceFragment;
+ 
+-import org.cyanogenmod.internal.logging.CMMetricsLogger;
+-
+ public class AnonymousStats extends SettingsPreferenceFragment {
+ 
+     private static final String PREF_FILE_NAME = "CMStats";
+-- 
+2.56.1
+

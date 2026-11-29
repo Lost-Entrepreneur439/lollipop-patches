@@ -1,0 +1,26 @@
+From 98a4667f502297cec8cf8428cb45d791d0e74ca5 Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Sun, 11 Jun 2017 19:03:55 +0200
+Subject: [PATCH] Version string to 2017-06-05
+
+Change-Id: Ia494ef608f3d1f1bf5e355d8593784602c6dab0d
+---
+ core/version_defaults.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/version_defaults.mk b/core/version_defaults.mk
+index 16305fc..c5b836d 100644
+--- a/core/version_defaults.mk
++++ b/core/version_defaults.mk
+@@ -73,7 +73,7 @@ ifeq "" "$(PLATFORM_SECURITY_PATCH)"
+   # Can be an arbitrary string, but must be a single word.
+   #
+   # If there is no $PLATFORM_SECURITY_PATCH set, keep it empty.
+-  PLATFORM_SECURITY_PATCH := 2017-05-05
++  PLATFORM_SECURITY_PATCH := 2017-06-05
+ endif
+ 
+ ifeq "" "$(PLATFORM_BASE_OS)"
+-- 
+2.56.1
+

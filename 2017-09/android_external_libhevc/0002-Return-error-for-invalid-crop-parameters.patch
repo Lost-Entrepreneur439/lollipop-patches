@@ -1,0 +1,52 @@
+From ed8e1b5b7597d4f6d709e1080fd0c865d4669184 Mon Sep 17 00:00:00 2001
+From: Naveen Kumar P <naveenkumar.p@ittiam.com>
+Date: Wed, 17 May 2017 14:07:54 +0530
+Subject: [PATCH 2/4] Return error for invalid crop parameters
+
+Test: run poc with and without the patch
+Bug: 62214264
+Change-Id: If627ee9a8f0dbd65963897966e1c2d39f5fbd428
+(cherry picked from commit e8c26c16d78c5accec081c8f4516918eee679c4c)
+---
+ decoder/ihevcd_parse_headers.c | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/decoder/ihevcd_parse_headers.c b/decoder/ihevcd_parse_headers.c
+index 20d84ea..8d82728 100644
+--- a/decoder/ihevcd_parse_headers.c
++++ b/decoder/ihevcd_parse_headers.c
+@@ -1292,15 +1292,31 @@ IHEVCD_ERROR_T ihevcd_parse_sps(codec_t *ps_codec)
+     {
+ 
+         UEV_PARSE("pic_crop_left_offset", value, ps_bitstrm);
++        if (value >= ps_sps->i2_pic_width_in_luma_samples)
++        {
++            return IHEVCD_INVALID_PARAMETER;
++        }
+         ps_sps->i2_pic_crop_left_offset = value;
+ 
+         UEV_PARSE("pic_crop_right_offset", value, ps_bitstrm);
++        if (value >= ps_sps->i2_pic_width_in_luma_samples)
++        {
++            return IHEVCD_INVALID_PARAMETER;
++        }
+         ps_sps->i2_pic_crop_right_offset = value;
+ 
+         UEV_PARSE("pic_crop_top_offset", value, ps_bitstrm);
++        if (value >= ps_sps->i2_pic_height_in_luma_samples)
++        {
++            return IHEVCD_INVALID_PARAMETER;
++        }
+         ps_sps->i2_pic_crop_top_offset = value;
+ 
+         UEV_PARSE("pic_crop_bottom_offset", value, ps_bitstrm);
++        if (value >= ps_sps->i2_pic_height_in_luma_samples)
++        {
++            return IHEVCD_INVALID_PARAMETER;
++        }
+         ps_sps->i2_pic_crop_bottom_offset = value;
+     }
+     else
+-- 
+2.56.1
+

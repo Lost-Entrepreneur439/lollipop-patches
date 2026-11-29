@@ -1,0 +1,26 @@
+From 9b8cdc6eddcf6978125dc652d7e8ec60d05f150f Mon Sep 17 00:00:00 2001
+From: Evelyn <evelynt@lineageos.org>
+Date: Fri, 27 Nov 2026 21:53:46 -0330
+Subject: [PATCH] Updating Security String to 2017-03-01 on nyc-dev
+
+Change-Id: Iaa91be766108e4230082471c594ce3b80bf86daf
+---
+ core/version_defaults.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/version_defaults.mk b/core/version_defaults.mk
+index e78cf97..64ac1b6 100644
+--- a/core/version_defaults.mk
++++ b/core/version_defaults.mk
+@@ -73,7 +73,7 @@ ifeq "" "$(PLATFORM_SECURITY_PATCH)"
+   # Can be an arbitrary string, but must be a single word.
+   #
+   # If there is no $PLATFORM_SECURITY_PATCH set, keep it empty.
+-  PLATFORM_SECURITY_PATCH := 2017-02-01
++  PLATFORM_SECURITY_PATCH := 2017-03-01
+ endif
+ 
+ ifeq "" "$(PLATFORM_BASE_OS)"
+-- 
+2.56.1
+

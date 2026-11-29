@@ -1,0 +1,66 @@
+From 7b26648dc8e424c09cb420df53602e66c530a20a Mon Sep 17 00:00:00 2001
+From: Dimitry Ivanov <dimitry@google.com>
+Date: Wed, 19 Apr 2017 11:28:16 -0700
+Subject: [PATCH] linker: remove link from external library on unload
+
+When unloading library make sure the soinfo_link to parent
+from linked external libraries is removed as well.
+
+Bug: 36104177
+Bug: http://b/37433850
+Test: manual
+Change-Id: I601b54144acecac54744805b38313c46045c54cb
+(cherry picked from commit ee398f820700de30941fd82e38bd917e1513cbc6)
+(cherry picked from commit b37d10cc8017c102530c096537890b7c6215ad2b)
+---
+ linker/linked_list.h              |  5 +++++
+ linker/tests/linked_list_test.cpp | 17 +++++++++++++++++
+ 2 files changed, 22 insertions(+)
+
+diff --git a/linker/linked_list.h b/linker/linked_list.h
+index 4e62e20..30c09ec 100644
+--- a/linker/linked_list.h
++++ b/linker/linked_list.h
+@@ -113,6 +113,11 @@ class LinkedList {
+         } else {
+           p->next = next;
+         }
++
++        if (tail_ == e) {
++          tail_ = p;
++        }
++
+         Allocator::free(e);
+         e = next;
+       } else {
+diff --git a/linker/tests/linked_list_test.cpp b/linker/tests/linked_list_test.cpp
+index 09ad687..12348d9 100644
+--- a/linker/tests/linked_list_test.cpp
++++ b/linker/tests/linked_list_test.cpp
+@@ -133,6 +133,23 @@ TEST(linked_list, remove_if_then_pop) {
+   ASSERT_TRUE(list.pop_front() == nullptr);
+ }
+ 
++TEST(linked_list, remove_if_last_then_push_back) {
++  test_list_t list;
++
++  list.push_back("a");
++  list.push_back("b");
++  list.push_back("c");
++  list.push_back("d");
++
++  list.remove_if([](const char* c) {
++    return *c == 'c' || *c == 'd';
++  });
++
++  ASSERT_EQ("ab", test_list_to_string(list));
++  list.push_back("d");
++  ASSERT_EQ("abd", test_list_to_string(list));
++}
++
+ TEST(linked_list, copy_to_array) {
+   test_list_t list;
+   const size_t max_size = 128;
+-- 
+2.56.1
+

@@ -1,0 +1,40 @@
+From 93c5c4ea2b4bdaf2135ddff1762a35922fb85676 Mon Sep 17 00:00:00 2001
+From: Wei Jia <wjia@google.com>
+Date: Tue, 7 Feb 2017 10:35:31 -0800
+Subject: [PATCH] eas_mdls: fix OOB read.
+
+Bug: 34031018
+Change-Id: I8d373c905f64286b23ec819bdbee51368b12e85a
+---
+ arm-wt-22k/lib_src/eas_mdls.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/arm-wt-22k/lib_src/eas_mdls.c b/arm-wt-22k/lib_src/eas_mdls.c
+index e1d7849..cdffa00 100644
+--- a/arm-wt-22k/lib_src/eas_mdls.c
++++ b/arm-wt-22k/lib_src/eas_mdls.c
+@@ -113,6 +113,7 @@
+ 
+ /* this define allows us to use the sndlib.h structures as RW memory */
+ #define SCNST
++#include "log/log.h"
+ 
+ #include "eas_data.h"
+ #include "eas_host.h"
+@@ -2092,9 +2093,11 @@ static EAS_RESULT PushcdlStack (EAS_U32 *pStack, EAS_INT *pStackPtr, EAS_U32 val
+ {
+ 
+     /* stack overflow, return an error */
+-    if (*pStackPtr >= CDL_STACK_SIZE)
++    if (*pStackPtr >= (CDL_STACK_SIZE - 1)) {
++        ALOGE("b/34031018, stackPtr(%d)", *pStackPtr);
++        android_errorWriteLog(0x534e4554, "34031018");
+         return EAS_ERROR_FILE_FORMAT;
+-
++    }
+     /* push the value onto the stack */
+     *pStackPtr = *pStackPtr + 1;
+     pStack[*pStackPtr] = value;
+-- 
+2.56.1
+

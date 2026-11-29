@@ -1,0 +1,52 @@
+From 40a1ba26d793b35ae4c18d460051ee386dc9e42c Mon Sep 17 00:00:00 2001
+From: Matthieu Darbois <mayeut@users.noreply.github.com>
+Date: Tue, 6 Sep 2016 22:33:26 +0200
+Subject: [PATCH 2/2] fix incrementing of "l_tcp->m_nb_mcc_records" in
+ opj_j2k_read_mcc (#820)
+
+Upstream-commit:
+https://github.com/uclouvain/openjpeg/commit/
+ 734d57d5f7842aa7c2c9f36d62131ab4d8bd6c87
+
+CVE-2016-8332
+
+Change-Id: I7f599883c256617d24dba829ed651b94740a5a4e
+---
+ core/src/fxcodec/fx_libopenjpeg/libopenjpeg20/j2k.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/core/src/fxcodec/fx_libopenjpeg/libopenjpeg20/j2k.c b/core/src/fxcodec/fx_libopenjpeg/libopenjpeg20/j2k.c
+index a670bb2..6e487d8 100644
+--- a/core/src/fxcodec/fx_libopenjpeg/libopenjpeg20/j2k.c
++++ b/core/src/fxcodec/fx_libopenjpeg/libopenjpeg20/j2k.c
+@@ -5320,6 +5320,7 @@ OPJ_BOOL opj_j2k_read_mcc (     opj_j2k_t *p_j2k,
+         OPJ_UINT32 l_nb_collections;
+         OPJ_UINT32 l_nb_comps;
+         OPJ_UINT32 l_nb_bytes_by_comp;
++        OPJ_BOOL l_new_mcc = OPJ_FALSE;
+ 
+         /* preconditions */
+         assert(p_header_data != 00);
+@@ -5381,6 +5382,7 @@ OPJ_BOOL opj_j2k_read_mcc (     opj_j2k_t *p_j2k,
+                         memset(l_mcc_record,0,(l_tcp->m_nb_max_mcc_records-l_tcp->m_nb_mcc_records) * sizeof(opj_simple_mcc_decorrelation_data_t));
+                 }
+                 l_mcc_record = l_tcp->m_mcc_records + l_tcp->m_nb_mcc_records;
++                l_new_mcc = OPJ_TRUE;
+         }
+         l_mcc_record->m_index = l_indix;
+ 
+@@ -5516,8 +5518,9 @@ OPJ_BOOL opj_j2k_read_mcc (     opj_j2k_t *p_j2k,
+                 return OPJ_FALSE;
+         }
+ 
+-        ++l_tcp->m_nb_mcc_records;
+-
++        if (l_new_mcc) {
++                ++l_tcp->m_nb_mcc_records;
++        }
+         return OPJ_TRUE;
+ }
+ 
+-- 
+2.56.1
+

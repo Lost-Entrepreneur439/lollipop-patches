@@ -1,0 +1,1004 @@
+From 4f61b38a10f25fb673f96dacad232f0ac3d07493 Mon Sep 17 00:00:00 2001
+From: MSe <mse1969@posteo.de>
+Date: Sun, 14 Jul 2019 15:26:02 +0200
+Subject: [PATCH 5/5] SetupWizard - Rebrand to LineageOS
+
+Replace Logo and Cyanogen references with LineageOS, where applicable
+(but don't replace coloring, fonts etc.)
+
+Change-Id: I397dc569ef9eff43d54e55900f23974cc08b5000
+---
+ res/drawable/logo.xml                  | 51 ++++++++++++++++++++++++++
+ res/layout-land/setup_welcome_page.xml |  9 ++++-
+ res/layout/logo_header.xml             | 48 ------------------------
+ res/layout/setup_finished_page.xml     | 27 +++++++++-----
+ res/layout/setup_welcome_page.xml      |  9 ++++-
+ res/values-af/strings.xml              |  2 +-
+ res/values-ar/strings.xml              |  2 +-
+ res/values-as-rIN/strings.xml          |  2 +-
+ res/values-ast-rES/strings.xml         |  2 +-
+ res/values-az-rAZ/strings.xml          |  2 +-
+ res/values-be/strings.xml              |  2 +-
+ res/values-bg/strings.xml              |  2 +-
+ res/values-ca/strings.xml              |  2 +-
+ res/values-cs/strings.xml              |  2 +-
+ res/values-da/strings.xml              |  2 +-
+ res/values-de/strings.xml              |  2 +-
+ res/values-el/strings.xml              |  2 +-
+ res/values-en-rAU/strings.xml          |  2 +-
+ res/values-en-rIN/strings.xml          |  2 +-
+ res/values-es-rUS/strings.xml          |  2 +-
+ res/values-es/strings.xml              |  2 +-
+ res/values-et-rEE/strings.xml          |  2 +-
+ res/values-eu-rES/strings.xml          |  2 +-
+ res/values-fi/strings.xml              |  2 +-
+ res/values-fr/strings.xml              |  2 +-
+ res/values-gl-rES/strings.xml          |  2 +-
+ res/values-gu-rIN/strings.xml          |  2 +-
+ res/values-hr/strings.xml              |  2 +-
+ res/values-hu/strings.xml              |  2 +-
+ res/values-in/strings.xml              |  2 +-
+ res/values-it/strings.xml              |  2 +-
+ res/values-iw/strings.xml              |  2 +-
+ res/values-ja/strings.xml              |  2 +-
+ res/values-kn-rIN/strings.xml          |  2 +-
+ res/values-ko/strings.xml              |  2 +-
+ res/values-lb/strings.xml              |  2 +-
+ res/values-lt/strings.xml              |  2 +-
+ res/values-lv/strings.xml              |  2 +-
+ res/values-ml-rIN/strings.xml          |  2 +-
+ res/values-mr-rIN/strings.xml          |  2 +-
+ res/values-nb/strings.xml              |  2 +-
+ res/values-nl/strings.xml              |  2 +-
+ res/values-pl/strings.xml              |  2 +-
+ res/values-pt-rBR/strings.xml          |  2 +-
+ res/values-pt-rPT/strings.xml          |  2 +-
+ res/values-ro/strings.xml              |  2 +-
+ res/values-ru/strings.xml              |  2 +-
+ res/values-sk/strings.xml              |  2 +-
+ res/values-sl/strings.xml              |  2 +-
+ res/values-sr/strings.xml              |  2 +-
+ res/values-sv/strings.xml              |  2 +-
+ res/values-ta-rIN/strings.xml          |  2 +-
+ res/values-th/strings.xml              |  2 +-
+ res/values-tr/strings.xml              |  2 +-
+ res/values-ug/strings.xml              |  2 +-
+ res/values-uk/strings.xml              |  2 +-
+ res/values-vi/strings.xml              |  2 +-
+ res/values-zh-rCN/strings.xml          |  2 +-
+ res/values-zh-rHK/strings.xml          |  2 +-
+ res/values-zh-rTW/strings.xml          |  2 +-
+ res/values/strings.xml                 |  2 +-
+ 61 files changed, 141 insertions(+), 115 deletions(-)
+ create mode 100644 res/drawable/logo.xml
+ delete mode 100644 res/layout/logo_header.xml
+
+diff --git a/res/drawable/logo.xml b/res/drawable/logo.xml
+new file mode 100644
+index 0000000..a17c0dd
+--- /dev/null
++++ b/res/drawable/logo.xml
+@@ -0,0 +1,51 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++    Copyright (c) 2017 The LineageOS Project
++
++    Licensed under the Apache License, Version 2.0 (the "License");
++    you may not use this file except in compliance with the License.
++    You may obtain a copy of the License at
++
++        http://www.apache.org/licenses/LICENSE-2.0
++
++    Unless required by applicable law or agreed to in writing, software
++    distributed under the License is distributed on an "AS IS" BASIS,
++    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++    See the License for the specific language governing permissions and
++    limitations under the License.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="512dp"
++    android:height="320dp"
++    android:viewportWidth="512"
++    android:viewportHeight="320">
++
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M157.89,271.64a1.83,1.83,0,0,1-1.89-1.89V248.42h4.65v19.32H171v3.9Z" />
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M185,271.64V248.42h4.68v23.22Z" />
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M221.17,248.42h4.26v22a1.23,1.23,0,0,1-.67,1.09,3.17,3.17,0,0,1-1.67 .41
++,4,4,0,0,1-1.71-.29,3.11,3.11,0,0,1-1.12-1L210,256v15.61h-4.32v-21.5a1.56,1.56,0,0,1,.68-1.4,3.18,3.18,0,0,1,1.79-.46,3.59,3.59,0,0,1,1.9
++.39 ,5.91,5.91,0,0,1,1.41,1.56l9.72,13.59Z" />
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M256.9,252.36H246.2v5.5h9.63v3.93H246.2v5.89H256.6v4H241.51V250.31a1.74,1.74,0,0,1,.59-1.37,2,2,0,0,1,1.4-.52h13.4Z" />
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M286.38,271.64l-2-5.76h-8.49l-2,5.76h-4.85l7.87-21.5q.68-1.85,3.15-1.85t3.19,1.89l7.87,21.46ZM277.27,262h5.82l-2.93-8.62Z" />
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M314.33,272a11,11,0,0,1-8.36-3.19,11.93,11.93,0,0,1-3.06-8.62,12.12,12.12,0,0,1,3.25-8.89,11.56,11.56,0,0,1,8.62-3.3,11.44,11.44,0,0,1,6,1.5,9,9,0,0,1,3.63,3.93l-3.74,2q-1.69-3.41-6-3.41a6.53,6.53,0,0,0-5.14,2.16,8.58,8.58,0,0,0-1.92,5.9,8.67,8.67,0,0,0,1.79,5.8,6.11,6.11,0,0,0,4.91,2.1,6.74,6.74,0,0,0,4.6-1.58,5.26,5.26,0,0,0,1.87-4h-5.89v-3.67h10.5v2.57a10.19,10.19,0,0,1-3.12,7.72A11.12,11.12,0,0,1,314.33,272Z" />
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M356,252.36H345.3v5.5h9.63v3.93H345.3v5.89h10.41v4H340.62V250.31a1.74,1.74,0,0,1,.59-1.37,2,2,0,0,1,1.4-.52H356Z" />
++    <path
++        android:fillColor="@color/accent"
++        android:pathData="M416,128a39.92,39.92,0,0,0-31.11,14.87l-1.5-.6A294.79,294.79,0,0,0,336,128.14s0-.09,0-.14a80,80,0,1,0-160,0s0,.09,0,.13l-1.72
++.38 a293.48,293.48,0,0,0-45.67,13.76l-1.5 .6
++a40,40,0,1,0,7.39,14.28h0a277.33,277.33,0,0,1,43.1-13,80,80,0,0,0,156.73,0,277.3,277.3,0,0,1,43.11,13h0A40,40,0,1,0,416,128ZM96,192a24,24,0,1,1,24-24A24,24,0,0,1,96,192Zm160,0a64,64,0,1,1,64-64A64.07,64.07,0,0,1,256,192Zm160,0a24,24,0,1,1,24-24A24,24,0,0,1,416,192ZM288,128a32,32,0,1,1-32-32A32,32,0,0,1,288,128Z" />
++</vector>
+diff --git a/res/layout-land/setup_welcome_page.xml b/res/layout-land/setup_welcome_page.xml
+index a3afa51..3ce1f62 100644
+--- a/res/layout-land/setup_welcome_page.xml
++++ b/res/layout-land/setup_welcome_page.xml
+@@ -19,7 +19,14 @@
+               android:layout_width="match_parent"
+               android:layout_height="match_parent">
+ 
+-    <include layout="@layout/logo_header" />
++    <ImageView
++        android:id="@+id/brand_logo"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:src="@drawable/logo"
++        android:adjustViewBounds="true"
++        android:scaleType="fitCenter"
++        android:padding="@dimen/content_margin_left"/>
+ 
+     <RelativeLayout android:id="@+id/page"
+                  android:layout_width="0px"
+diff --git a/res/layout/logo_header.xml b/res/layout/logo_header.xml
+deleted file mode 100644
+index 8e55740..0000000
+--- a/res/layout/logo_header.xml
++++ /dev/null
+@@ -1,48 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     Copyright (C) 2015 The CyanogenMod Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+-                android:id="@+id/header"
+-                android:layout_width="match_parent"
+-                android:layout_height="@dimen/logo_header_height"
+-                android:background="@color/primary"
+-                style="@style/Header">
+-
+-    <ImageView
+-        android:id="@+id/brand_logo"
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:src="@drawable/brand"
+-        android:paddingLeft="@dimen/header_logo_margin_left"
+-        android:paddingBottom="@dimen/header_logo_margin_bottom"
+-        android:layout_above="@+id/powered_by_logo"/>
+-
+-    <ImageView
+-        android:id="@+id/powered_by_logo"
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:src="@drawable/powered_by"
+-        android:visibility="gone"
+-        android:paddingLeft="@dimen/header_logo_margin_left"
+-        android:paddingBottom="@dimen/header_logo_margin_bottom"
+-        android:layout_above="@android:id/title"/>
+-
+-    <TextView
+-        android:layout_width="match_parent"
+-        android:layout_height="@dimen/page_title_height"
+-        style="@style/PageTitle" />
+-
+-</RelativeLayout>
+\ No newline at end of file
+diff --git a/res/layout/setup_finished_page.xml b/res/layout/setup_finished_page.xml
+index beb7535..c3e7d31 100644
+--- a/res/layout/setup_finished_page.xml
++++ b/res/layout/setup_finished_page.xml
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <!--
+      Copyright (C) 2013 The CyanogenMod Project
++     Copyright (C) 2017 The LineageOS Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+      you may not use this file except in compliance with the License.
+@@ -17,15 +18,23 @@
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+               android:orientation="vertical"
+               android:layout_width="match_parent"
+-              android:layout_height="match_parent"
+-              android:background="@color/primary">
++              android:layout_height="match_parent">
++
++    <Space android:layout_width="match_parent"
++           android:layout_height="0px"
++           android:layout_weight="1"/>
+ 
+     <ImageView
+-        android:id="@+id/brand_logo"
+-        android:layout_width="match_parent"
+-        android:layout_height="match_parent"
+-        android:src="@drawable/brand_finish"
+-        android:scaleType="centerInside"
+-        android:padding="@dimen/content_margin_left"/>
++       android:id="@+id/brand_logo"
++       android:layout_width="match_parent"
++       android:layout_height="wrap_content"
++       android:src="@drawable/logo"
++       android:adjustViewBounds="true"
++       android:scaleType="fitCenter"
++       android:padding="@dimen/content_margin_left"/>
++
++    <Space android:layout_width="match_parent"
++           android:layout_height="0px"
++           android:layout_weight="1"/>
+ 
+-</LinearLayout>
+\ No newline at end of file
++</LinearLayout>
+diff --git a/res/layout/setup_welcome_page.xml b/res/layout/setup_welcome_page.xml
+index dc2d499..669ce05 100644
+--- a/res/layout/setup_welcome_page.xml
++++ b/res/layout/setup_welcome_page.xml
+@@ -19,7 +19,14 @@
+               android:layout_width="match_parent"
+               android:layout_height="match_parent">
+ 
+-    <include layout="@layout/logo_header" />
++    <ImageView
++        android:id="@+id/brand_logo"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:src="@drawable/logo"
++        android:adjustViewBounds="true"
++        android:scaleType="fitCenter"
++        android:padding="@dimen/content_margin_left"/>
+ 
+     <RelativeLayout android:id="@+id/page"
+                  android:layout_width="match_parent"
+diff --git a/res/values-af/strings.xml b/res/values-af/strings.xml
+index 477f353..853b0ba 100644
+--- a/res/values-af/strings.xml
++++ b/res/values-af/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ja</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Noodoproep</string>
+-  <string name="setup_services">Cyanogen funksies</string>
++  <string name="setup_services">LineageOS funksies</string>
+   <string name="services_explanation" product="tablet">Hierdie dienste werk vir jou om die vermoëns van jou tablet uit te brei. Data sal in ooreenkomstig gebruik word met Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Hierdie dienste werk vir jou om die vermoëns van jou foon uit te brei. Data sal in ooreenkomstig gebruik word met Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Privaatheid beleid</string>
+diff --git a/res/values-ar/strings.xml b/res/values-ar/strings.xml
+index f5f4692..a685dbb 100644
+--- a/res/values-ar/strings.xml
++++ b/res/values-ar/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">نعم</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g> شريحة</string>
+   <string name="emergency_call">مكالمة طوارئ</string>
+-  <string name="setup_services">ميزات Cyanogen</string>
++  <string name="setup_services">ميزات LineageOS</string>
+   <string name="services_explanation" product="tablet">تعمل هذه الخدمات  على توسيع نطاق إمكانيات الكمبيوتر اللوحي الخاص بك. ستُستخدم البيانات بحسب <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">تعمل هذه الخدمات  على توسيع نطاق إمكانيات هاتفك. ستُستخدم البيانات بحسب <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">سياسة الخصوصية</string>
+diff --git a/res/values-as-rIN/strings.xml b/res/values-as-rIN/strings.xml
+index d0f2fbb..4de51cc 100644
+--- a/res/values-as-rIN/strings.xml
++++ b/res/values-as-rIN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">হয়</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">জৰুৰীকালীন কল</string>
+-  <string name="setup_services">Cyanogen বৈশিষ্ট্যবোৰ</string>
++  <string name="setup_services">LineageOS বৈশিষ্ট্যবোৰ</string>
+   <string name="services_explanation" product="tablet">এই সেৱাবোৰে আপোনাৰ টেবলেট কম্পিউটাৰৰ সক্ষমতা সম্প্ৰসাৰিত কৰিবলৈ কাম কৰে। ডাটা Cyanogen ৰ <xliff:g id="name" example="Privacy Policy">%s</xliff:g> অনুযায়ী ব্যৱহাৰ কৰা হ\'ব।</string>
+   <string name="services_explanation" product="default">এই সেৱাবোৰে আপোনাৰ ফোনৰ সক্ষমতা সম্প্ৰসাৰিত কৰিবলৈ কাম কৰে। ডাটা Cyanogen ৰ <xliff:g id="name" example="Privacy Policy">%s</xliff:g> অনুযায়ী ব্যৱহাৰ কৰা হ\'ব।</string>
+   <string name="services_privacy_policy">গোপনীয়তা নীতি</string>
+diff --git a/res/values-ast-rES/strings.xml b/res/values-ast-rES/strings.xml
+index 086d80f..56598da 100644
+--- a/res/values-ast-rES/strings.xml
++++ b/res/values-ast-rES/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Sí</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Llamada d\'emerxencia</string>
+-  <string name="setup_services">Carauterístiques de Cyanogen</string>
++  <string name="setup_services">Carauterístiques de LineageOS</string>
+   <string name="services_explanation" product="tablet">Estos servicios furrulen por ti pa estender les capacidaes de la tableta. Los datos usaránse acordies cola <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_explanation" product="default">Estos servicios furrulen por ti pa estender les capacidaes del móvil. Los datos usaránse acordies cola <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_privacy_policy">Política de privacidá</string>
+diff --git a/res/values-az-rAZ/strings.xml b/res/values-az-rAZ/strings.xml
+index 6bc4364..3417a6a 100644
+--- a/res/values-az-rAZ/strings.xml
++++ b/res/values-az-rAZ/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Bəli</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Fövqəladə vəziyyət zəngləri</string>
+-  <string name="setup_services">Cyanogen özəllikləri</string>
++  <string name="setup_services">LineageOS özəllikləri</string>
+   <string name="services_explanation" product="tablet">Bu xidmətlər planşetinizin imkanlarını artırır. Verilənlər Cyanogen\'in <xliff:g id="name" example="Privacy Policy">%s</xliff:g>\'nə uyğun olaraq istifadə ediləcək.</string>
+   <string name="services_explanation" product="default">Bu xidmətlər telefonunuzun imkanlarını artırır. Verilənlər Cyanogen\'in <xliff:g id="name" example="Privacy Policy">%s</xliff:g>\'nə uyğun olaraq istifadə ediləcək.</string>
+   <string name="services_privacy_policy">Gizlilik Siyasəti</string>
+diff --git a/res/values-be/strings.xml b/res/values-be/strings.xml
+index 09c5bdb..7460bcc 100644
+--- a/res/values-be/strings.xml
++++ b/res/values-be/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Так</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Экстранны выклік</string>
+-  <string name="setup_services">Службы Cyanogen</string>
++  <string name="setup_services">Службы LineageOS</string>
+   <string name="services_explanation" product="tablet">Гэтыя службы пашыраюць магчымасці вашага планшэта. Дадзеныя будуць выкарыстоўвацца ў адпаведнасці з <xliff:g id="name" example="Privacy Policy">%s</xliff:g> Cyanogen.</string>
+   <string name="services_explanation" product="default">Гэтыя службы пашыраюць магчымасці вашага тэлефона. Дадзеныя будуць выкарыстоўвацца ў адпаведнасці з <xliff:g id="name" example="Privacy Policy">%s</xliff:g> Cyanogen.</string>
+   <string name="services_privacy_policy">Палітыка прыватнасці</string>
+diff --git a/res/values-bg/strings.xml b/res/values-bg/strings.xml
+index c2b5ed2..0bdcbcd 100644
+--- a/res/values-bg/strings.xml
++++ b/res/values-bg/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Да</string>
+   <string name="data_sim_name">СИМ карта<xliff:g id="sub">%d </xliff:g> - <xliff:g id="name">%s </xliff:g></string>
+   <string name="emergency_call">Спешни повиквания</string>
+-  <string name="setup_services">Cyanogen характеристики</string>
++  <string name="setup_services">LineageOS характеристики</string>
+   <string name="services_explanation" product="tablet">Тези услуги работят за да разширят възможностите на таблета. Данните ще бъдат използвани в съгласие с Cyanogen в <xliff:g id="name" example="Privacy Policy">%s </xliff:g>.</string>
+   <string name="services_explanation" product="default">Тези услуги работят за да разширят възможностите на телефона. Данните ще бъдат използвани в съгласие с Cyanogen в <xliff:g id="name" example="Privacy Policy">%s </xliff:g>.</string>
+   <string name="services_privacy_policy">Декларация за поверителност</string>
+diff --git a/res/values-ca/strings.xml b/res/values-ca/strings.xml
+index 67b8504..4f8827d 100644
+--- a/res/values-ca/strings.xml
++++ b/res/values-ca/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Sí</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Trucada d\'emergència</string>
+-  <string name="setup_services">Característiques Cyanogen</string>
++  <string name="setup_services">Característiques LineageOS</string>
+   <string name="services_explanation" product="tablet">Aquests serveis serveixen per ampliar les capacitats de la teva tauleta. Les dades s\'utilitzaran d\'acord amb la <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_explanation" product="default">Aquests serveis serveixen per ampliar les capacitats del teu telèfon. Les dades s\'utilitzaran d\'acord amb la <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_privacy_policy">Política de privacitat</string>
+diff --git a/res/values-cs/strings.xml b/res/values-cs/strings.xml
+index add3fe7..7459196 100644
+--- a/res/values-cs/strings.xml
++++ b/res/values-cs/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ano</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Tísňové volání</string>
+-  <string name="setup_services">Cyanogen funkce</string>
++  <string name="setup_services">LineageOS funkce</string>
+   <string name="services_explanation" product="tablet">Tyto služby rozšířují funkce vašeho tabletu. Data budou použita v souladu se zásadami ochrany osobních údajů Cyanogen <xliff:g id="name" example="Privacy Policy">%s </xliff:g>.</string>
+   <string name="services_explanation" product="default">Tyto služby rozšiřují funkce vašeho telefonu. Data budou použita v souladu se zásadami ochrany osobních údajů Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Zásady ochrany osobních údajů</string>
+diff --git a/res/values-da/strings.xml b/res/values-da/strings.xml
+index 00087e3..87b48d3 100644
+--- a/res/values-da/strings.xml
++++ b/res/values-da/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ja</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Nødopkald</string>
+-  <string name="setup_services">Cyanogen-funktioner</string>
++  <string name="setup_services">LineageOS-funktioner</string>
+   <string name="services_explanation" product="tablet">Disse tjenester giver dig flere muligheder med din tablet. Data bliver anvendt i overensstemmelse med Cyanogens <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Disse tjenester giver dig flere muligheder med din telefon. Data bliver anvendt i overensstemmelse med Cyanogens <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Privatlivspolitik</string>
+diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
+index 1974d89..8ad7252 100644
+--- a/res/values-de/strings.xml
++++ b/res/values-de/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ja</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> – <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Notruf</string>
+-  <string name="setup_services">Cyanogen-Funktionen</string>
++  <string name="setup_services">LineageOS-Funktionen</string>
+   <string name="services_explanation" product="tablet">Diese Dienste werden verwendet, um die Funktionen Ihres Tablets zu erweitern. Die Daten werden in Übereinstimmung mit Cyanogens <xliff:g id="name" example="Privacy Policy">%s</xliff:g> verwendet.</string>
+   <string name="services_explanation" product="default">Diese Dienste werden verwendet, um die Funktionen Ihres Telefons zu erweitern. Die Daten werden in Übereinstimmung mit Cyanogens <xliff:g id="name" example="Privacy Policy">%s</xliff:g> verwendet.</string>
+   <string name="services_privacy_policy">Datenschutzerklärung</string>
+diff --git a/res/values-el/strings.xml b/res/values-el/strings.xml
+index b6fba7d..487aa5a 100644
+--- a/res/values-el/strings.xml
++++ b/res/values-el/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ναι</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Κλήση έκτακτης ανάγκης</string>
+-  <string name="setup_services">Χαρακτηριστικά Cyanogen</string>
++  <string name="setup_services">Χαρακτηριστικά LineageOS</string>
+   <string name="services_explanation" product="tablet">Οι υπηρεσίες αυτές έχουν σκοπό να επεκτείνουν τις δυνατότητες του tablet σας. Τα δεδομένα θα χρησιμοποιηθούν σύμφωνα με την <xliff:g id="name" example="Privacy Policy">%s</xliff:g> της Cyanogen.</string>
+   <string name="services_explanation" product="default">Οι υπηρεσίες αυτές έχουν σκοπό να επεκτείνουν τις δυνατότητες του τηλεφώνου σας. Τα δεδομένα θα χρησιμοποιηθούν σύμφωνα με την <xliff:g id="name" example="Privacy Policy">%s</xliff:g> της Cyanogen.</string>
+   <string name="services_privacy_policy">Πολιτική απορρήτου</string>
+diff --git a/res/values-en-rAU/strings.xml b/res/values-en-rAU/strings.xml
+index a26b59b..d6ea280 100644
+--- a/res/values-en-rAU/strings.xml
++++ b/res/values-en-rAU/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Yes</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Emergency call</string>
+-  <string name="setup_services">Cyanogen features</string>
++  <string name="setup_services">LineageOS features</string>
+   <string name="services_explanation" product="tablet">These services work for you to extend the capabilities of your tablet. Data will be used in accordance with Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">These services work for you to extend the capabilities of your phone. Data will be used in accordance with Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Privacy Policy</string>
+diff --git a/res/values-en-rIN/strings.xml b/res/values-en-rIN/strings.xml
+index eb08040..1b4ee0e 100644
+--- a/res/values-en-rIN/strings.xml
++++ b/res/values-en-rIN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Yes</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Emergency call</string>
+-  <string name="setup_services">Cyanogen features</string>
++  <string name="setup_services">LineageOS features</string>
+   <string name="services_explanation" product="tablet">These services work for you to extend the capabilities of your tablet. Data will be used in accordance with Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">These services work for you to extend the capabilities of your phone. Data will be used in accordance with Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Privacy Policy</string>
+diff --git a/res/values-es-rUS/strings.xml b/res/values-es-rUS/strings.xml
+index 5d6c9c6..db38123 100644
+--- a/res/values-es-rUS/strings.xml
++++ b/res/values-es-rUS/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Sí</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Llamada de emergencia</string>
+-  <string name="setup_services">Características de Cyanogen</string>
++  <string name="setup_services">Características de LineageOS</string>
+   <string name="services_explanation" product="tablet">Estos servicios sirven para extender las capacidades de la tableta. Se utilizarán datos de acuerdo a la <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_explanation" product="default">Estos servicios sirven para extender las capacidades del teléfono. Se utilizarán datos de acuerdo a la <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_privacy_policy">Política de privacidad</string>
+diff --git a/res/values-es/strings.xml b/res/values-es/strings.xml
+index a6313f8..b9d9979 100644
+--- a/res/values-es/strings.xml
++++ b/res/values-es/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Sí</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Llamada de emergencia</string>
+-  <string name="setup_services">Características de Cyanogen</string>
++  <string name="setup_services">Características de LineageOS</string>
+   <string name="services_explanation" product="tablet">Estos servicios sirven para extender las capacidades del tablet. Se utilizarán datos de acuerdo a la <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_explanation" product="default">Estos servicios sirven para extender las capacidades del teléfono. Se utilizarán datos de acuerdo a la <xliff:g id="name" example="Privacy Policy">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_privacy_policy">Política de Privacidad</string>
+diff --git a/res/values-et-rEE/strings.xml b/res/values-et-rEE/strings.xml
+index 07cbab8..2f37e22 100644
+--- a/res/values-et-rEE/strings.xml
++++ b/res/values-et-rEE/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Jah</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d </xliff:g> - <xliff:g id="name">%s </xliff:g></string>
+   <string name="emergency_call">Hädaabinumbril helistamine</string>
+-  <string name="setup_services">Cyanogen funktsioonid</string>
++  <string name="setup_services">LineageOS funktsioonid</string>
+   <string name="services_explanation" product="tablet">Need teenused töötavad sinu hüvanguks laiendades sinu tahvelarvuti võimalusi. Andmeid kasutatakse vastavalt Cyanogeni <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Need teenused töötavad sinu hüvanguks laiendades sinu nutitelefoni võimalusi. Andmeid kasutatakse vastavalt Cyanogeni <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Privaatsuspoliitika</string>
+diff --git a/res/values-eu-rES/strings.xml b/res/values-eu-rES/strings.xml
+index 2c56ca6..725b6bf 100644
+--- a/res/values-eu-rES/strings.xml
++++ b/res/values-eu-rES/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Bai</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Larrialdi deia</string>
+-  <string name="setup_services">Cyanogen ezaugarriak</string>
++  <string name="setup_services">LineageOS ezaugarriak</string>
+   <string name="services_explanation" product="tablet">Zerbitzu hauek tabletaren gaitasunak hobetzeko zure mesedetan egiten dute lan. Datuak Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g> arabera erabiliko dira.</string>
+   <string name="services_explanation" product="default">Zerbitzu hauek telefonoaren gaitasunak hobetzeko zure mesedetan egiten dute lan. Datuak Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g> arabera erabiliko dira.</string>
+   <string name="services_privacy_policy">Pribatutasun politika</string>
+diff --git a/res/values-fi/strings.xml b/res/values-fi/strings.xml
+index 576ee43..07c74de 100644
+--- a/res/values-fi/strings.xml
++++ b/res/values-fi/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Kyllä</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Hätäpuhelu</string>
+-  <string name="setup_services">Cyanogen-ominaisuudet</string>
++  <string name="setup_services">LineageOS-ominaisuudet</string>
+   <string name="services_explanation" product="tablet">Nämä palvelut toimivat tablettisi ominaisuuksien parantamiseksi. Tietoja käytetään Cyanogenin <xliff:g id="name" example="Privacy Policy">%s</xliff:g> mukaisesti.</string>
+   <string name="services_explanation" product="default">Nämä palvelut toimivat puhelimesi ominaisuuksien parantamiseksi. Tietoja käytetään Cyanogenin <xliff:g id="name" example="Privacy Policy">%s</xliff:g> mukaisesti.</string>
+   <string name="services_privacy_policy">Tietosuojakäytännön</string>
+diff --git a/res/values-fr/strings.xml b/res/values-fr/strings.xml
+index 701c9de..4473cbc 100644
+--- a/res/values-fr/strings.xml
++++ b/res/values-fr/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Oui</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Appel d\'urgence</string>
+-  <string name="setup_services">Fonctionnalités Cyanogen</string>
++  <string name="setup_services">Fonctionnalités LineageOS</string>
+   <string name="services_explanation" product="tablet">Ces services fonctionnent pour étendre les fonctionnalités de votre tablette. Les données seront utilisées conformément à la <xliff:g id="name" example="Politique de confidentialité">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_explanation" product="default">Ces services fonctionnent pour étendre les fonctionnalités de votre téléphone. Les données seront utilisées conformément à la <xliff:g id="name" example="Politique de confidentialité">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_privacy_policy">Politique de confidentialité</string>
+diff --git a/res/values-gl-rES/strings.xml b/res/values-gl-rES/strings.xml
+index dc0299e..9dd69ee 100644
+--- a/res/values-gl-rES/strings.xml
++++ b/res/values-gl-rES/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Si</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Chamada de emerxencia</string>
+-  <string name="setup_services">Características do Cyanogen</string>
++  <string name="setup_services">Características do LineageOS</string>
+   <string name="services_explanation" product="tablet">Estes servizos serven para mellorar as capacidades da súa tableta. Os datos utilizaranse de acordo coa <xliff:g id="name" example="Política de privacidade">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_explanation" product="default">Estes servizos serven para mellorar as capacidades do seu teléfono. Os datos utilizaranse de acordo coa <xliff:g id="name" example="Política de privacidade">%s</xliff:g> de Cyanogen.</string>
+   <string name="services_privacy_policy">Política de privacidade</string>
+diff --git a/res/values-gu-rIN/strings.xml b/res/values-gu-rIN/strings.xml
+index 539e992..9a0ad47 100644
+--- a/res/values-gu-rIN/strings.xml
++++ b/res/values-gu-rIN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">હા</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">કટોકટીનો કૉલ</string>
+-  <string name="setup_services">Cyanogen ની સુવિધાઓ</string>
++  <string name="setup_services">LineageOS ની સુવિધાઓ</string>
+   <string name="services_explanation" product="tablet">આ સેવાઓ તમારા ટૅબ્લેટની ક્ષમતાઓ વિસ્તારિત કરવાનું તમારા માટે કાર્ય કરે છે. ડેટાનો ઉપયોગ Cyanogen ના <xliff:g id="name" example="Privacy Policy">%s</xliff:g> અનુસાર થશે.</string>
+   <string name="services_explanation" product="default">આ સેવાઓ તમારા ફોનની ક્ષમતાઓ વિસ્તારિત કરવાનું તમારા માટે કાર્ય કરે છે. ડેટાનો ઉપયોગ Cyanogen ના <xliff:g id="name" example="Privacy Policy">%s</xliff:g> અનુસાર થશે.</string>
+   <string name="services_privacy_policy">ગોપનીયતા નીતિ સાથે સહમતિ દર્શાવો છો</string>
+diff --git a/res/values-hr/strings.xml b/res/values-hr/strings.xml
+index df1961d..71795f7 100644
+--- a/res/values-hr/strings.xml
++++ b/res/values-hr/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Da</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d </xliff:g> - <xliff:g id="name">%s </xliff:g></string>
+   <string name="emergency_call">Hitan poziv</string>
+-  <string name="setup_services">Cyanogenove značajke</string>
++  <string name="setup_services">LineageOSove značajke</string>
+   <string name="services_explanation" product="tablet">Ovi servisi rade za tebe da povećaju mogućnosti tvog tableta. Podaci će biti korišteni u suglasnosti sa Cyanogenovim <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Ovi servisi rade za tebe da povećaju mogućnosti tvog telefona. Podaci će biti korišteni u suglasnosti sa Cyanogenovim <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Pravila privatnosti</string>
+diff --git a/res/values-hu/strings.xml b/res/values-hu/strings.xml
+index cea7028..575ff04 100644
+--- a/res/values-hu/strings.xml
++++ b/res/values-hu/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Igen</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Segélyhívás</string>
+-  <string name="setup_services">Cyanogen funkciók</string>
++  <string name="setup_services">LineageOS funkciók</string>
+   <string name="services_explanation" product="tablet">Ezek a szolgáltatások azon dolgoznak, hogy kibővítsék az Ön táblagépe képességeit. Az adatok felhasználása a Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g> alapján történik.</string>
+   <string name="services_explanation" product="default">Ezek a szolgáltatások azon dolgoznak, hogy kibővítsék az Ön telefonja képességeit. Az adatok felhasználása a Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g> alapján történik.</string>
+   <string name="services_privacy_policy">Adatvédelmi nyilatkozat</string>
+diff --git a/res/values-in/strings.xml b/res/values-in/strings.xml
+index 487a9d3..e9787c8 100644
+--- a/res/values-in/strings.xml
++++ b/res/values-in/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ya</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Panggilan darurat</string>
+-  <string name="setup_services">Fitur Cyanogen</string>
++  <string name="setup_services">Fitur LineageOS</string>
+   <string name="services_explanation" product="tablet">Layanan ini bekerja untuk Anda untuk memperluas kemampuan perangkat tablet Anda. Data akan digunakan sesuai dengan sianogen di <xliff:g id="name" example="Privacy Policy">%s </xliff:g>.</string>
+   <string name="services_explanation" product="default">Layanan ini bekerja untuk Anda untuk memperluas kemampuan perangkat tablet Anda. Data akan digunakan sesuai dengan sianogen di <xliff:g id="name" example="Privacy Policy">%s </xliff:g>.</string>
+   <string name="services_privacy_policy">Kebijakan privasi</string>
+diff --git a/res/values-it/strings.xml b/res/values-it/strings.xml
+index 3151836..dc89e24 100644
+--- a/res/values-it/strings.xml
++++ b/res/values-it/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Si</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Chiamata di emergenza</string>
+-  <string name="setup_services">Funzioni di Cyanogenmod</string>
++  <string name="setup_services">Funzioni di LineageOS</string>
+   <string name="services_explanation" product="tablet">Questi servizi funzionano per estendere le funzioni del tablet. I dati saranno utilizzati in accordo con <xliff:g id="name" example="Privacy Policy">%s</xliff:g>di Cyanogen.</string>
+   <string name="services_explanation" product="default">Questi servizi funzionano per estendere le funzioni del telefono. I dati saranno utilizzati in accordo con <xliff:g id="name" example="Privacy Policy">%s</xliff:g>di Cyanogen.</string>
+   <string name="services_privacy_policy">Informativa sulla privacy</string>
+diff --git a/res/values-iw/strings.xml b/res/values-iw/strings.xml
+index 645ad1e..7bd790f 100644
+--- a/res/values-iw/strings.xml
++++ b/res/values-iw/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">כן</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">שיחת חירום</string>
+-  <string name="setup_services">תכונות Cyanogen</string>
++  <string name="setup_services">תכונות LineageOS</string>
+   <string name="services_explanation" product="tablet">שירותים אלה פועלים עבורך כדי להרחיב את יכולות מכשיר הטאבלט שלך. המידע ישמש בכפוף ל<xliff:g id="name" example="Privacy Policy">%s</xliff:g> של Cyanogen.</string>
+   <string name="services_explanation" product="default">שירותים אלה עבורך כדי להרחיב את יכולותיו של הטלפון שלך. המידע ישמש בכפוף ל<xliff:g id="name" example="Privacy Policy">%s</xliff:g> של Cyanogen.</string>
+   <string name="services_privacy_policy">מדיניות הפרטיות</string>
+diff --git a/res/values-ja/strings.xml b/res/values-ja/strings.xml
+index b4db6a6..3d47425 100644
+--- a/res/values-ja/strings.xml
++++ b/res/values-ja/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">はい</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">緊急通報</string>
+-  <string name="setup_services">Cyanogenの機能</string>
++  <string name="setup_services">LineageOSの機能</string>
+   <string name="services_explanation" product="tablet">これらのサービスはタブレットの機能を拡張するために動作します。データはCyanogenの<xliff:g id="name" example="Privacy Policy">%s</xliff:g>に従って使用されます。</string>
+   <string name="services_explanation" product="default">これらのサービスは携帯電話の機能を拡張するために動作します。データはCyanogenの<xliff:g id="name" example="Privacy Policy">%s</xliff:g>に従って使用されます。</string>
+   <string name="services_privacy_policy">プライバシーポリシー</string>
+diff --git a/res/values-kn-rIN/strings.xml b/res/values-kn-rIN/strings.xml
+index 42be50a..cbcc493 100644
+--- a/res/values-kn-rIN/strings.xml
++++ b/res/values-kn-rIN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">ಹೌದು</string>
+   <string name="data_sim_name">ಸಿಮ್ <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">ತುರುಪರೀಸ್ಥಿತಿ ಕರೆ</string>
+-  <string name="setup_services">Cyanogen ವೈಶಿಷ್ಟ್ಯಗಳು</string>
++  <string name="setup_services">LineageOS ವೈಶಿಷ್ಟ್ಯಗಳು</string>
+   <string name="services_explanation" product="tablet">ಈ ಸೇವೆಗಳು ನಿಮ್ಮ ಟ್ಯಾಬ್ಲೆಟ್‍ನ ಸಾಮಾರ್ಥ್ಯಗಳನ್ನು ವಿಸ್ತರಿಸಲು ನಿಮಗಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಡೇಟಾವನ್ನು Cyanogenನ <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ಅನುಸಾರವಾಗಿ ಉಪಯೋಗಿಸಲಾಗುತ್ತದೆ.</string>
+   <string name="services_explanation" product="default">ಈ ಸೇವೆಗಳು ನಿಮ್ಮ ಫೋನ್‍ನ ಸಾಮಾರ್ಥ್ಯಗಳನ್ನು ವಿಸ್ತರಿಸಲು ನಿಮಗಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಡೇಟಾವನ್ನು Cyanogenನ <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ಅನುಸಾರವಾಗಿ ಉಪಯೋಗಿಸಲಾಗುತ್ತದೆ.</string>
+   <string name="services_privacy_policy">ಗೌಪ್ಯತಾ ನೀತಿ</string>
+diff --git a/res/values-ko/strings.xml b/res/values-ko/strings.xml
+index ab59a94..132ea2b 100644
+--- a/res/values-ko/strings.xml
++++ b/res/values-ko/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">예</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">긴급 통화</string>
+-  <string name="setup_services">Cyanogen 기능</string>
++  <string name="setup_services">LineageOS 기능</string>
+   <string name="services_explanation" product="tablet">이 기능은 태블릿의 성능 향상을 위해 작동합니다. 수집된 데이터는 Cyanogen의 <xliff:g id="name" example="Privacy Policy">%s</xliff:g>에 따라 사용됩니다.</string>
+   <string name="services_explanation" product="default">이 기능은 휴대전화의 성능 향상을 위해 작동합니다. 수집된 데이터는 Cyanogen의 <xliff:g id="name" example="Privacy Policy">%s</xliff:g>에 따라 사용됩니다.</string>
+   <string name="services_privacy_policy">개인 정보 보호 정책</string>
+diff --git a/res/values-lb/strings.xml b/res/values-lb/strings.xml
+index fb3cea4..aec5fdc 100644
+--- a/res/values-lb/strings.xml
++++ b/res/values-lb/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Jo</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Noutruff</string>
+-  <string name="setup_services">Cyanogen-Funktiounen</string>
++  <string name="setup_services">LineageOS-Funktiounen</string>
+   <string name="services_explanation" product="tablet">Dës Servicer gi benotzt, fir d\'Funktioune vun denger Tablet z\'erweideren. D\'Date ginn an Iwwerastëmmung mat <xliff:g id="name" example="Privacy Policy">%s</xliff:g> vu Cyanogen benotzt.</string>
+   <string name="services_explanation" product="default">Dës Servicer gi benotzt, fir d\'Funktioune vun dengem Telefon z\'erweideren. D\'Date ginn an Iwwerastëmmung mat <xliff:g id="name" example="Privacy Policy">%s</xliff:g> vu Cyanogen benotzt.</string>
+   <string name="services_privacy_policy">Dateschutzerklärung</string>
+diff --git a/res/values-lt/strings.xml b/res/values-lt/strings.xml
+index a9d9e52..9004521 100644
+--- a/res/values-lt/strings.xml
++++ b/res/values-lt/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Taip</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Pagalbos skambutis</string>
+-  <string name="setup_services">„Cyanogen“ funkcijos</string>
++  <string name="setup_services">„LineageOS“ funkcijos</string>
+   <string name="services_explanation" product="tablet">Šios paslaugos dirba už jus, kad išplėstu jūsų planšetinio kompiuterio galimybes. Duomenys bus naudojami pagal „Cyanogen\'s“ <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Šios paslaugos dirba už jus, kad išplėstu jūsų telefono galimybes. Duomenys bus naudojami pagal „Cyanogen\'s“ <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Privatumo politika</string>
+diff --git a/res/values-lv/strings.xml b/res/values-lv/strings.xml
+index 0f4c292..1f4f0a7 100644
+--- a/res/values-lv/strings.xml
++++ b/res/values-lv/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Jā</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Ārkārtas zvans</string>
+-  <string name="setup_services">Cyanogen iespējas</string>
++  <string name="setup_services">LineageOS iespējas</string>
+   <string name="services_explanation" product="tablet">Šie pakalpojumi darbojas, lai pavairotu Jūsu planšetdatora iespējas. Dati tiks izmantoti saskaņā ar Cyanogen <xliff:g id="name" example="Privātuma Politiku">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Šie pakalpojumi darbojas, lai papildinātu Jūsu telefona iespējas. Dati tiks izmantoti saskaņā ar Cyanogen <xliff:g id="name" example="Privātuma Politiku">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Privātuma Politika</string>
+diff --git a/res/values-ml-rIN/strings.xml b/res/values-ml-rIN/strings.xml
+index d11cf06..f52c945 100644
+--- a/res/values-ml-rIN/strings.xml
++++ b/res/values-ml-rIN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">ഉണ്ട്</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">അടിയന്തര കോൾ</string>
+-  <string name="setup_services">Cyanogen സവിശേഷതകൾ</string>
++  <string name="setup_services">LineageOS സവിശേഷതകൾ</string>
+   <string name="services_explanation" product="tablet">നിങ്ങളുടെ ടാബ്ലെറ്റിന്റെ ക്ഷമത വിപുലപ്പെടുത്താന്‍ ഈ സേവനങ്ങൾ നിങ്ങള്‍ക്കായി പ്രവര്‍ത്തിക്കുന്നു. Cyanogen ന്റെ <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ന് അനുസൃതമായി ഡാറ്റ ഉപയോഗിക്കുന്നതാണ്.</string>
+   <string name="services_explanation" product="default">നിങ്ങളുടെ ഫോണിന്റെ ക്ഷമത വിപുലപ്പെടുത്താന്‍ ഈ സേവനങ്ങൾ നിങ്ങള്‍ക്കായി പ്രവര്‍ത്തിക്കുന്നു. Cyanogen ന്റെ <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ന് അനുസൃതമായി ഡാറ്റ ഉപയോഗിക്കുന്നതാണ്.</string>
+   <string name="services_privacy_policy">സ്വകാര്യതാനയം</string>
+diff --git a/res/values-mr-rIN/strings.xml b/res/values-mr-rIN/strings.xml
+index 374d2a8..adeec51 100644
+--- a/res/values-mr-rIN/strings.xml
++++ b/res/values-mr-rIN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">होय</string>
+   <string name="data_sim_name">सिम <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">आणीबाणीचा कॉल</string>
+-  <string name="setup_services">Cyanogen वैशिष्ट्ये</string>
++  <string name="setup_services">LineageOS वैशिष्ट्ये</string>
+   <string name="services_explanation" product="tablet">तुमच्या टॅब्लेटवरील क्षमता विस्तारित करण्यासाठी ह्या सेवा तुमच्यासाठी काम करतात. Cyanogenच्या <xliff:g id="name" example="Privacy Policy">%s</xliff:g>नुसार डेटा वापरला जाईल.</string>
+   <string name="services_explanation" product="default">तुमच्या फोनवरील क्षमता विस्तारित करण्यासाठी ह्या सेवा तुमच्यासाठी काम करतात. Cyanogenच्या <xliff:g id="name" example="Privacy Policy">%s</xliff:g>नुसार डेटा वापरला जाईल.</string>
+   <string name="services_privacy_policy">गुप्तता धोरण</string>
+diff --git a/res/values-nb/strings.xml b/res/values-nb/strings.xml
+index b39468d..e861dff 100644
+--- a/res/values-nb/strings.xml
++++ b/res/values-nb/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ja</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d </xliff:g> - <xliff:g id="name">%s </xliff:g></string>
+   <string name="emergency_call">Nødsamtale</string>
+-  <string name="setup_services">Cyanogen funksjoner</string>
++  <string name="setup_services">LineageOS funksjoner</string>
+   <string name="services_explanation" product="tablet">Disse tjenestene fungerer for deg ved å utvide funksjonaliteten til tableten. Dataene vil bli brukt i samsvar med Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Disse tjenestene fungere for deg ved å utvide funksjonene i telefonen. Dataene vil bli brukt i samsvar med Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Personvern</string>
+diff --git a/res/values-nl/strings.xml b/res/values-nl/strings.xml
+index 3fca70b..8a5c76b 100644
+--- a/res/values-nl/strings.xml
++++ b/res/values-nl/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ja</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Noodoproep</string>
+-  <string name="setup_services">Cyanogen-functies</string>
++  <string name="setup_services">LineageOS-functies</string>
+   <string name="services_explanation" product="tablet">Deze diensten worden gebruikt om de mogelijkheden van uw tablet uit te breiden. Gegevens worden gebruikt conform de \'<xliff:g id="name" example="Privacy Policy">%s</xliff:g>\' van Cyanogen.</string>
+   <string name="services_explanation" product="default">Deze diensten worden gebruikt om de mogelijkheden van uw telefoon uit te breiden. Gegevens worden gebruikt conform de \'<xliff:g id="name" example="Privacy Policy">%s</xliff:g>\' van Cyanogen.</string>
+   <string name="services_privacy_policy">Privacybeleid</string>
+diff --git a/res/values-pl/strings.xml b/res/values-pl/strings.xml
+index ed6ae41..caf48ac 100644
+--- a/res/values-pl/strings.xml
++++ b/res/values-pl/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Tak</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Połączenie alarmowe</string>
+-  <string name="setup_services">Funkcje Cyanogen</string>
++  <string name="setup_services">Funkcje LineageOS</string>
+   <string name="services_explanation" product="tablet">Te usługi są uruchomione w celu rozszerzenia możliwości twojego tabletu. Dane będą używane zgodnie z Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Te usługi są uruchomione w celu rozszerzenia możliwości twojego telefonu. Dane będą używane zgodnie z Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Polityka Prywatności</string>
+diff --git a/res/values-pt-rBR/strings.xml b/res/values-pt-rBR/strings.xml
+index 040ae13..cdc9ced 100644
+--- a/res/values-pt-rBR/strings.xml
++++ b/res/values-pt-rBR/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Sim</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Chamada de emergência</string>
+-  <string name="setup_services">Recursos do Cyanogen</string>
++  <string name="setup_services">Recursos do LineageOS</string>
+   <string name="services_explanation" product="tablet">Estes serviços trabalham para estender os recursos do seu tablet. Dados serão utilizados em conformidade com a <xliff:g id="name" example="Privacy Policy">%s</xliff:g> do Cyanogen.</string>
+   <string name="services_explanation" product="default">Estes serviços trabalham para estender os recursos do seu telefone. Dados serão utilizados em conformidade com o <xliff:g id="name" example="Privacy Policy">%s</xliff:g> do Cyanogen.</string>
+   <string name="services_privacy_policy">Política de Privacidade</string>
+diff --git a/res/values-pt-rPT/strings.xml b/res/values-pt-rPT/strings.xml
+index fccbaf0..971ccc4 100644
+--- a/res/values-pt-rPT/strings.xml
++++ b/res/values-pt-rPT/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Sim</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Chamada de emergência</string>
+-  <string name="setup_services">Funcionalidades Cyanogen</string>
++  <string name="setup_services">Funcionalidades LineageOS</string>
+   <string name="services_explanation" product="tablet">Estes serviços servem para ampliar os recursos do seu tablet. Os dados serão utilizados em conformidade com a <xliff:g id="name" example="Privacy Policy">%s</xliff:g> da Cyanogen.</string>
+   <string name="services_explanation" product="default">Estes serviços servem para ampliar os recursos do seu telefone. Os dados serão utilizados em conformidade com a <xliff:g id="name" example="Privacy Policy">%s</xliff:g> da Cyanogen.</string>
+   <string name="services_privacy_policy">Política de Privacidade</string>
+diff --git a/res/values-ro/strings.xml b/res/values-ro/strings.xml
+index 3c552c6..bff80f8 100644
+--- a/res/values-ro/strings.xml
++++ b/res/values-ro/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Da</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Apel de urgenţă</string>
+-  <string name="setup_services">Facilități Cyanogen</string>
++  <string name="setup_services">Facilități LineageOS</string>
+   <string name="services_explanation" product="tablet">Aceste servicii extind capacitățile tabletei dumneavoastră. Datele vor fi folosite în conformitate cu Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Aceste servicii extind capacitățile telefonului dumneavoastră. Datele vor fi folosite în conformitate cu Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Politica de confidențialitate</string>
+diff --git a/res/values-ru/strings.xml b/res/values-ru/strings.xml
+index 971f4dd..1a63928 100644
+--- a/res/values-ru/strings.xml
++++ b/res/values-ru/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Да</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> — <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Экстренный вызов</string>
+-  <string name="setup_services">Службы Cyanogen</string>
++  <string name="setup_services">Службы LineageOS</string>
+   <string name="services_explanation" product="tablet">Эти службы расширяют возможности планшета. Данные будут использоваться в соответствии с правилами Cyanogen: <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Эти службы расширяют возможности вашего телефона. Данные будут использоваться в соответствии с <xliff:g id="name" example="Privacy Policy">%s</xliff:g> Cyanogen.</string>
+   <string name="services_privacy_policy">политикой конфиденциальности</string>
+diff --git a/res/values-sk/strings.xml b/res/values-sk/strings.xml
+index 998ff55..a5b93b1 100644
+--- a/res/values-sk/strings.xml
++++ b/res/values-sk/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Áno</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Tiesňový hovor</string>
+-  <string name="setup_services">Funkcie Cyanogen</string>
++  <string name="setup_services">Funkcie LineageOS</string>
+   <string name="services_explanation" product="tablet">Tieto služby sú určené pre vás a rozširujú možnosti vášho tabletu. Údaje sa použijú v súlade s Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Tieto služby sú určené pre vás a rozširujú možnosti vášho telefónu. Údaje sa použijú v súlade s Cyanogen <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Ochrana osobných údajov</string>
+diff --git a/res/values-sl/strings.xml b/res/values-sl/strings.xml
+index bf6a6b5..e331dbe 100644
+--- a/res/values-sl/strings.xml
++++ b/res/values-sl/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Da</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Klic v sili</string>
+-  <string name="setup_services">Značilnosti Cyanogen</string>
++  <string name="setup_services">Značilnosti LineageOS</string>
+   <string name="services_explanation" product="tablet">Te storitve vam omogočajo, da razširite zmogljivosti svoje tablice. Podatki se uporabijo v skladu s <xliff:g id="name" example="Privacy Policy">%s </xliff:g> Cyanogen.</string>
+   <string name="services_explanation" product="default">Te storitve vam omogočajo, da razširite zmogljivosti svojega telefona. Podatki se uporabijo v skladu s <xliff:g id="name" example="Privacy Policy">%s </xliff:g> Cyanogen.</string>
+   <string name="services_privacy_policy">Pravilnikom o zasebnosti</string>
+diff --git a/res/values-sr/strings.xml b/res/values-sr/strings.xml
+index 2fb0d65..6436b22 100644
+--- a/res/values-sr/strings.xml
++++ b/res/values-sr/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Да</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Хитан позив</string>
+-  <string name="setup_services">Cyanogen карактеристике</string>
++  <string name="setup_services">LineageOS карактеристике</string>
+   <string name="services_explanation" product="tablet">Ови сервиси раде за тебе да повећају могућности твог таблета. Подаци ће бити коришћени у сагласности са Cyanogen-овим <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Ови сервиси раде за тебе да повећају могућности твог телефона. Подаци ће бити коришћени у сагласности са Cyanogen-овим <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Политика приватности</string>
+diff --git a/res/values-sv/strings.xml b/res/values-sv/strings.xml
+index aad3932..e2c33bc 100644
+--- a/res/values-sv/strings.xml
++++ b/res/values-sv/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Ja</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Nödsamtal</string>
+-  <string name="setup_services">Cyanogen-funktioner</string>
++  <string name="setup_services">LineageOS-funktioner</string>
+   <string name="services_explanation" product="tablet">Dessa tjänster ger dig fler användningsområden för din surfplatta. Datat kommer användas i överensstämmelse med Cyanogens <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_explanation" product="default">Dessa tjänster ger dig fler användningsområden för din telefon. Datat kommer användas i överensstämmelse med Cyanogens <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+   <string name="services_privacy_policy">Sekretesspolicy</string>
+diff --git a/res/values-ta-rIN/strings.xml b/res/values-ta-rIN/strings.xml
+index a9c103e..d71ce11 100644
+--- a/res/values-ta-rIN/strings.xml
++++ b/res/values-ta-rIN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">அனுமதிக்கப்பட்டது</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">அவசரகால அழைப்பு</string>
+-  <string name="setup_services">Cyanogen அம்சங்கள்</string>
++  <string name="setup_services">LineageOS அம்சங்கள்</string>
+   <string name="services_explanation" product="tablet">இந்த சேவைகள் உங்கள் டேப்ளட்டின் திறன்களை விரிவுபடுத்துவதற்காக உங்களுக்காக பணிசெய்கின்றன. தரவானது Cyanogenஇன் <xliff:g id="name" example="Privacy Policy">%s</xliff:g>க்கு இணங்கி பயன்படுத்தப்படும்.</string>
+   <string name="services_explanation" product="default">இந்த சேவைகள் உங்கள் தொலைப்பேசியின் திறன்களை விரிவுபடுத்துவதற்காக உங்களுக்காக பணிசெய்கின்றன. தரவானது Cyanogenஇன் <xliff:g id="name" example="Privacy Policy">%s</xliff:g>க்கு இணங்கி பயன்படுத்தப்படும்.</string>
+   <string name="services_privacy_policy">தனியுரிமைக் கொள்கை</string>
+diff --git a/res/values-th/strings.xml b/res/values-th/strings.xml
+index 950fd6b..977884d 100644
+--- a/res/values-th/strings.xml
++++ b/res/values-th/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">ใช่</string>
+   <string name="data_sim_name">ซิม <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">โทรฉุกเฉิน</string>
+-  <string name="setup_services">คุณสมบัติของ Cyanogen</string>
++  <string name="setup_services">คุณสมบัติของ LineageOS</string>
+   <string name="services_explanation" product="tablet">บริการเหล่านี้ทำงานเพื่อเพิ่มความสามารถให้แท็บเล็ตของคุณได้ ข้อมูลจะถูกใช้ตาม <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ของ Cyanogen</string>
+   <string name="services_explanation" product="default">บริการเหล่านี้ทำงานเพื่อขยายความสามารถของโทรศัพท์ของคุณได้ ข้อมูลจะถูกใช้ตาม <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ของ Cyanogen</string>
+   <string name="services_privacy_policy">นโยบายความเป็นส่วนตัว</string>
+diff --git a/res/values-tr/strings.xml b/res/values-tr/strings.xml
+index e955916..4e60872 100644
+--- a/res/values-tr/strings.xml
++++ b/res/values-tr/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Evet</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Acil durum çağrısı</string>
+-  <string name="setup_services">Cyanogen özellikleri</string>
++  <string name="setup_services">LineageOS özellikleri</string>
+   <string name="services_explanation" product="tablet">Bu hizmetler tabletinizin yeteneklerini arttırır. Veriler Cyanogen\'in <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ilkelerine uygun olarak kullanılacaktır.</string>
+   <string name="services_explanation" product="default">Bu hizmetler telefonunuzun yeteneklerini arttırır. Veriler, Cyanogen\'in <xliff:g id="name" example="Privacy Policy">%s</xliff:g> ilkelerine uygun olarak kullanılacaktır.</string>
+   <string name="services_privacy_policy">Gizlilik Politikası</string>
+diff --git a/res/values-ug/strings.xml b/res/values-ug/strings.xml
+index d678d34..eb5de67 100644
+--- a/res/values-ug/strings.xml
++++ b/res/values-ug/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">ھەئە</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">جىددىي چاقىرىش</string>
+-  <string name="setup_services">Cyanogen ئىقتىدارلىرى</string>
++  <string name="setup_services">LineageOS ئىقتىدارلىرى</string>
+   <string name="services_explanation" product="tablet">بۇ مۇلازىمەتلەر تاختا كومپىيوتېرىڭىزنىڭ ئىقتىدارىنى كېڭەيتىشكە ئىشلىتىلىدۇ. سانلىق مەلۇمات <xliff:g id="name" example="Privacy Policy">%s</xliff:g> گە ئاساسەن ئىشلىتىلىدۇ.</string>
+   <string name="services_explanation" product="default">بۇ مۇلازىمەتلەر تېلېفونىڭىزنىڭ ئىقتىدارىنى كېڭەيتىشكە ئىشلىتىلىدۇ. سانلىق مەلۇمات <xliff:g id="name" example="Privacy Policy">%s</xliff:g> گە ئاساسەن ئىشلىتىلىدۇ.</string>
+   <string name="services_privacy_policy">شەخسىيەت تەدبىرى</string>
+diff --git a/res/values-uk/strings.xml b/res/values-uk/strings.xml
+index 86cfbc2..224b6d9 100644
+--- a/res/values-uk/strings.xml
++++ b/res/values-uk/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Так</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Екстрений виклик</string>
+-  <string name="setup_services">Особливості Cyanogen</string>
++  <string name="setup_services">Особливості LineageOS</string>
+   <string name="services_explanation" product="tablet">Ці послуги створено, щоб розширити можливості Вашого пристрою. Особисті дані буде використано у відповідності до <xliff:g id="name" example="Privacy Policy">%s </xliff:g>.</string>
+   <string name="services_explanation" product="default">Ці послуги створено, щоб розширити можливості Вашого пристрою. Особисті дані буде використано у відповідності до <xliff:g id="name" example="Privacy Policy">%s </xliff:g>.</string>
+   <string name="services_privacy_policy">Політика Конфіденційності</string>
+diff --git a/res/values-vi/strings.xml b/res/values-vi/strings.xml
+index 8e26fe5..710b138 100644
+--- a/res/values-vi/strings.xml
++++ b/res/values-vi/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">Có</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">Cuộc gọi khẩn cấp</string>
+-  <string name="setup_services">Tính năng Cyanogen</string>
++  <string name="setup_services">Tính năng LineageOS</string>
+   <string name="services_explanation" product="tablet">Những dịch vụ này giúp mở rộng khả năng của máy tính bảng của bạn. Dữ liệu sẽ được sử dụng theo <xliff:g id="name" example="Privacy Policy">%s</xliff:g> của Cyanogen.</string>
+   <string name="services_explanation" product="default">Những dịch vụ này giúp mở rộng khả năng của điện thoại của bạn. Dữ liệu sẽ được sử dụng theo <xliff:g id="name" example="Privacy Policy">%s</xliff:g> của Cyanogen.</string>
+   <string name="services_privacy_policy">Chính sách về quyền riêng tư</string>
+diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
+index 5badb42..dcceb63 100644
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">是</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">紧急电话</string>
+-  <string name="setup_services">Cyanogen 功能</string>
++  <string name="setup_services">LineageOS 功能</string>
+   <string name="services_explanation" product="tablet">这些服务用于扩展您的平板电脑的功能。数据将根据 Cyanogen 的 <xliff:g id="name" example="Privacy Policy">%s</xliff:g> 使用。</string>
+   <string name="services_explanation" product="default">这些服务用于扩展您的手机的功能。数据将根据 Cyanogen 的 <xliff:g id="name" example="Privacy Policy">%s</xliff:g> 使用。</string>
+   <string name="services_privacy_policy">隐私政策</string>
+diff --git a/res/values-zh-rHK/strings.xml b/res/values-zh-rHK/strings.xml
+index 8601a26..178512b 100644
+--- a/res/values-zh-rHK/strings.xml
++++ b/res/values-zh-rHK/strings.xml
+@@ -53,7 +53,7 @@
+   <string name="yes">是</string>
+   <string name="data_sim_name">SIM 卡 <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">緊急電話</string>
+-  <string name="setup_services">Cyanogen 功能</string>
++  <string name="setup_services">LineageOS 功能</string>
+   <string name="services_explanation" product="tablet">這些服務用來增強您的平板電腦功能。資料將根據 Cyanogen 的 <xliff:g id="name" example="Privacy Policy">%s</xliff:g> 來使用。</string>
+   <string name="services_explanation" product="default">這些服務用來增強您的手機功能。資料將根據 Cyanogen 的 <xliff:g id="name" example="Privacy Policy">%s</xliff:g> 來使用。</string>
+   <string name="services_help_improve_cm">協助改善 <xliff:g id="name" example="CyanogenMod">%s</xliff:g></string>
+diff --git a/res/values-zh-rTW/strings.xml b/res/values-zh-rTW/strings.xml
+index d48b2fd..7abc558 100644
+--- a/res/values-zh-rTW/strings.xml
++++ b/res/values-zh-rTW/strings.xml
+@@ -54,7 +54,7 @@
+   <string name="yes">是</string>
+   <string name="data_sim_name">SIM <xliff:g id="sub">%d</xliff:g> - <xliff:g id="name">%s</xliff:g></string>
+   <string name="emergency_call">緊急電話</string>
+-  <string name="setup_services">Cyanogen 功能</string>
++  <string name="setup_services">LineageOS 功能</string>
+   <string name="services_explanation" product="tablet">這些服務用來增強您的平板電腦的功能。資料將根據 Cyanogen 的 <xliff:g id="name" example="Privacy Policy">%s</xliff:g> 來使用。</string>
+   <string name="services_explanation" product="default">這些服務用來增強您的手機的功能。資料將根據 Cyanogen 的 <xliff:g id="name" example="Privacy Policy">%s</xliff:g> 來使用。</string>
+   <string name="services_privacy_policy">隱私權政策</string>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index feafb70..20170e1 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -69,7 +69,7 @@
+ 
+     <string name="emergency_call">Emergency call</string>
+ 
+-    <string name="setup_services">Cyanogen features</string>
++    <string name="setup_services">LineageOS features</string>
+     <string name="services_explanation" product="tablet">These services work for you to extend the capabilities of your tablet. Data will be used in accordance with Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+     <string name="services_explanation" product="default">These services work for you to extend the capabilities of your phone. Data will be used in accordance with Cyanogen\'s <xliff:g id="name" example="Privacy Policy">%s</xliff:g>.</string>
+     <string name="services_privacy_policy">Privacy Policy</string>
+-- 
+2.56.1
+

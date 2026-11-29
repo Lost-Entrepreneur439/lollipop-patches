@@ -1,0 +1,39 @@
+From 8ad5726613a42d175629b47448c973f8c4c872b0 Mon Sep 17 00:00:00 2001
+From: Charles He <qiurui@google.com>
+Date: Thu, 1 Dec 2016 19:22:33 +0000
+Subject: [PATCH 3/3] Add @GuardedBy annotation to
+ PersistentDataBlockService#mIsWritable.
+
+Change-Id: I1024f2a56badde5c123d025d6fe02f42559cbcb1
+Test: manual
+Bug: 30352311
+(cherry picked from commit f6f1d627483b4dad9d65176769a1ee92c59a4810)
+(cherry picked from commit 71d2a41dd9c8be8c4bca5eba339802e1e0c2be3c)
+---
+ .../java/com/android/server/PersistentDataBlockService.java    | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/services/core/java/com/android/server/PersistentDataBlockService.java b/services/core/java/com/android/server/PersistentDataBlockService.java
+index 0aa7863e..21b8a184 100644
+--- a/services/core/java/com/android/server/PersistentDataBlockService.java
++++ b/services/core/java/com/android/server/PersistentDataBlockService.java
+@@ -29,6 +29,7 @@ import android.service.persistentdata.IPersistentDataBlockService;
+ import android.util.Slog;
+ 
+ import com.android.internal.R;
++import com.android.internal.annotations.GuardedBy;
+ 
+ import libcore.io.IoUtils;
+ 
+@@ -75,6 +76,8 @@ public class PersistentDataBlockService extends SystemService {
+ 
+     private int mAllowedUid = -1;
+     private long mBlockDeviceSize;
++
++    @GuardedBy("mLock")
+     private boolean mIsWritable = true;
+ 
+     public PersistentDataBlockService(Context context) {
+-- 
+2.56.1
+

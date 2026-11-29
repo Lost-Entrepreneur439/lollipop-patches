@@ -1,0 +1,345 @@
+From 69071c83c2a0ec5cc22d9979c7a3a73db1ae33d9 Mon Sep 17 00:00:00 2001
+From: Phil Weaver <pweaver@google.com>
+Date: Wed, 12 Jul 2017 14:04:16 -0700
+Subject: [PATCH] Back-port fixes for b/62196835
+
+Bug: 62196835
+Test: Created an accessibility service that displays a system
+and a toast overlay, confirmed that it disappeared when we
+reached the accessibility permission screen that uses this
+flag.
+
+Change-Id: Ic51ead670fc480e549512ba1d02f49d9c13bc3f0
+(cherry picked from commit 41ff5389daa6e6ce4aa853bfae96e5ced0b1d8df)
+---
+ api/system-current.txt                        |  1 +
+ core/java/android/view/WindowManager.java     | 28 ++++++++++++++
+ core/res/AndroidManifest.xml                  | 16 ++++++++
+ .../java/com/android/server/wm/Session.java   | 12 +++++-
+ .../server/wm/WindowManagerService.java       | 37 ++++++++++++++++++
+ .../com/android/server/wm/WindowState.java    | 38 +++++++++++++++++++
+ .../server/wm/WindowStateAnimator.java        |  3 ++
+ 7 files changed, 134 insertions(+), 1 deletion(-)
+
+diff --git a/api/system-current.txt b/api/system-current.txt
+index f4775611..7c327525 100644
+--- a/api/system-current.txt
++++ b/api/system-current.txt
+@@ -97,6 +97,7 @@ package android {
+     field public static final java.lang.String GLOBAL_SEARCH = "android.permission.GLOBAL_SEARCH";
+     field public static final java.lang.String HARDWARE_TEST = "android.permission.HARDWARE_TEST";
+     field public static final java.lang.String HDMI_CEC = "android.permission.HDMI_CEC";
++    field public static final java.lang.String HIDE_NON_SYSTEM_OVERLAY_WINDOWS = "android.permission.HIDE_NON_SYSTEM_OVERLAY_WINDOWS";
+     field public static final java.lang.String INJECT_EVENTS = "android.permission.INJECT_EVENTS";
+     field public static final java.lang.String INSTALL_LOCATION_PROVIDER = "android.permission.INSTALL_LOCATION_PROVIDER";
+     field public static final java.lang.String INSTALL_PACKAGES = "android.permission.INSTALL_PACKAGES";
+diff --git a/core/java/android/view/WindowManager.java b/core/java/android/view/WindowManager.java
+index 79dec5b7..bc127cf1 100644
+--- a/core/java/android/view/WindowManager.java
++++ b/core/java/android/view/WindowManager.java
+@@ -559,6 +559,25 @@ public interface WindowManager extends ViewManager {
+          */
+         public static final int LAST_SYSTEM_WINDOW      = 2999;
+ 
++        /**
++         * Return true if the window type is an alert window.
++         *
++         * @param type The window type.
++         * @return If the window type is an alert window.
++         * @hide
++         */
++        public static boolean isSystemAlertWindowType(int type) {
++            switch (type) {
++                case TYPE_PHONE:
++                case TYPE_PRIORITY_PHONE:
++                case TYPE_SYSTEM_ALERT:
++                case TYPE_SYSTEM_ERROR:
++                case TYPE_SYSTEM_OVERLAY:
++                    return true;
++            }
++            return false;
++        }
++
+         /** @deprecated this is ignored, this value is set automatically when needed. */
+         @Deprecated
+         public static final int MEMORY_TYPE_NORMAL = 0;
+@@ -1146,6 +1165,15 @@ public interface WindowManager extends ViewManager {
+          */
+         public static final int PRIVATE_FLAG_BLUR_WITH_MASKING_SCALED = 0x80000000;
+ 
++        /**
++         * Flag to indicate that any window added by an application process that is of type
++         * {@link #TYPE_TOAST} or that requires
++         * {@link android.app.AppOpsManager#OP_SYSTEM_ALERT_WINDOW} permission should be hidden when
++         * this window is visible.
++         * @hide
++         */
++        public static final int PRIVATE_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS = 0x00080000;
++
+         /**
+          * Control flags that are private to the platform.
+          * @hide
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index cf5fc5ad..f1673d71 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -1837,6 +1837,13 @@
+         android:label="@string/permlab_getPackageSize"
+         android:description="@string/permdesc_getPackageSize" />
+ 
++    <!-- Allows an application to change the package signature as seen by applications -->
++    <permission android:name="android.permission.FAKE_PACKAGE_SIGNATURE"
++                android:permissionGroup="android.permission-group.SYSTEM_TOOLS"
++                android:protectionLevel="dangerous"
++                android:label="@string/permlab_fakePackageSignature"
++                android:description="@string/permdesc_fakePackageSignature" />
++
+     <!-- @deprecated No longer useful, see
+          {@link android.content.pm.PackageManager#addPackageToPreferred}
+          for details. -->
+@@ -2147,6 +2154,15 @@
+         android:description="@string/permdesc_internalSystemWindow"
+         android:protectionLevel="signature" />
+ 
++    <!-- @SystemApi Allows an application to use
++        {@link android.view.WindowManager.LayoutsParams#PRIVATE_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS}
++        to hide non-system-overlay windows.
++        <p>Not for use by third-party applications.
++        @hide
++    -->
++    <permission android:name="android.permission.HIDE_NON_SYSTEM_OVERLAY_WINDOWS"
++        android:protectionLevel="signature|system" />
++
+     <!-- Allows an application to manage (create, destroy,
+          Z-order) application tokens in the window manager.
+          <p>Not for use by third-party applications. -->
+diff --git a/services/core/java/com/android/server/wm/Session.java b/services/core/java/com/android/server/wm/Session.java
+index adb1bb98..f9d32e97 100644
+--- a/services/core/java/com/android/server/wm/Session.java
++++ b/services/core/java/com/android/server/wm/Session.java
+@@ -16,6 +16,10 @@
+ 
+ package com.android.server.wm;
+ 
++import static android.Manifest.permission.HIDE_NON_SYSTEM_OVERLAY_WINDOWS;
++import static android.Manifest.permission.INTERNAL_SYSTEM_WINDOW;
++import static android.content.pm.PackageManager.PERMISSION_GRANTED;
++
+ import android.view.IWindowId;
+ import android.view.IWindowSessionCallback;
+ import com.android.internal.view.IInputContext;
+@@ -61,6 +65,8 @@ final class Session extends IWindowSession.Stub
+     final int mUid;
+     final int mPid;
+     final String mStringName;
++    final boolean mCanAddInternalSystemWindow;
++    final boolean mCanHideNonSystemOverlayWindows;
+     SurfaceSession mSurfaceSession;
+     int mNumWindow = 0;
+     boolean mClientDead = false;
+@@ -74,6 +80,10 @@ final class Session extends IWindowSession.Stub
+         mInputContext = inputContext;
+         mUid = Binder.getCallingUid();
+         mPid = Binder.getCallingPid();
++        mCanAddInternalSystemWindow = service.mContext.checkCallingOrSelfPermission(
++                INTERNAL_SYSTEM_WINDOW) == PERMISSION_GRANTED;
++        mCanHideNonSystemOverlayWindows = service.mContext.checkCallingOrSelfPermission(
++                HIDE_NON_SYSTEM_OVERLAY_WINDOWS) == PERMISSION_GRANTED;
+         mLastReportedAnimatorScale = service.getCurrentAnimatorScale();
+         StringBuilder sb = new StringBuilder();
+         sb.append("Session{");
+@@ -554,4 +564,4 @@ final class Session extends IWindowSession.Stub
+     public String toString() {
+         return mStringName;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
+index 584f0149..0d880c69 100644
+--- a/services/core/java/com/android/server/wm/WindowManagerService.java
++++ b/services/core/java/com/android/server/wm/WindowManagerService.java
+@@ -451,6 +451,9 @@ public class WindowManagerService extends IWindowManager.Stub
+      */
+     WindowState[] mRebuildTmp = new WindowState[20];
+ 
++    /** List of window currently causing non-system overlay windows to be hidden. */
++    private ArrayList<WindowState> mHidingNonSystemOverlayWindows = new ArrayList<WindowState>();
++
+     /**
+      * Stores for each user whether screencapture is disabled
+      * This array is essentially a cache for all userId for
+@@ -2537,6 +2540,9 @@ public class WindowManagerService extends IWindowManager.Stub
+                 }
+             }
+ 
++            final boolean hideSystemAlertWindows = !mHidingNonSystemOverlayWindows.isEmpty();
++            win.setForceHideNonSystemOverlayWindowIfNeeded(hideSystemAlertWindows);
++
+             if (type == TYPE_APPLICATION_STARTING && token.appWindowToken != null) {
+                 token.appWindowToken.startingWindow = win;
+                 if (DEBUG_STARTING_WINDOW) Slog.v (TAG, "addWindow: " + token.appWindowToken
+@@ -2788,6 +2794,7 @@ public class WindowManagerService extends IWindowManager.Stub
+ 
+         mPendingRemove.remove(win);
+         mResizingWindows.remove(win);
++        updateNonSystemOverlayWindowsVisibilityIfNeeded(win, false /* surfaceShown */);
+         mWindowsChanged = true;
+         if (DEBUG_WINDOW_MOVEMENT) Slog.v(TAG, "Final remove of window: " + win);
+ 
+@@ -12090,4 +12097,34 @@ public class WindowManagerService extends IWindowManager.Stub
+             }
+         }
+     }
++
++    void updateNonSystemOverlayWindowsVisibilityIfNeeded(WindowState win, boolean surfaceShown) {
++        if (!win.hideNonSystemOverlayWindowsWhenVisible()) {
++            return;
++        }
++        final boolean systemAlertWindowsHidden = !mHidingNonSystemOverlayWindows.isEmpty();
++        if (surfaceShown) {
++            if (!mHidingNonSystemOverlayWindows.contains(win)) {
++                mHidingNonSystemOverlayWindows.add(win);
++            }
++        } else {
++            mHidingNonSystemOverlayWindows.remove(win);
++        }
++
++        final boolean hideSystemAlertWindows = !mHidingNonSystemOverlayWindows.isEmpty();
++
++        if (systemAlertWindowsHidden == hideSystemAlertWindows) {
++            return;
++        }
++
++        final int numDisplays = mDisplayContents.size();
++        for (int displayNdx = 0; displayNdx < numDisplays; ++displayNdx) {
++            final WindowList windows = mDisplayContents.valueAt(displayNdx).getWindowList();
++            final int numWindows = windows.size();
++            for (int winNdx = 0; winNdx < numWindows; ++winNdx) {
++                final WindowState w = windows.get(winNdx);
++                w.setForceHideNonSystemOverlayWindowIfNeeded(hideSystemAlertWindows);
++            }
++        }
++    }
+ }
+diff --git a/services/core/java/com/android/server/wm/WindowState.java b/services/core/java/com/android/server/wm/WindowState.java
+index 938c1ce4..5320fdb2 100644
+--- a/services/core/java/com/android/server/wm/WindowState.java
++++ b/services/core/java/com/android/server/wm/WindowState.java
+@@ -25,12 +25,15 @@ import static com.android.server.wm.WindowManagerService.DEBUG_VISIBILITY;
+ import static android.view.WindowManager.LayoutParams.FIRST_SUB_WINDOW;
+ import static android.view.WindowManager.LayoutParams.PRIVATE_FLAG_KEYGUARD;
+ import static android.view.WindowManager.LayoutParams.PRIVATE_FLAG_COMPATIBLE_WINDOW;
++import static android.view.WindowManager.LayoutParams.PRIVATE_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS;
+ import static android.view.WindowManager.LayoutParams.LAST_SUB_WINDOW;
+ import static android.view.WindowManager.LayoutParams.PRIVATE_FLAG_NO_MOVE_ANIMATION;
+ import static android.view.WindowManager.LayoutParams.TYPE_INPUT_METHOD;
+ import static android.view.WindowManager.LayoutParams.TYPE_INPUT_METHOD_DIALOG;
+ import static android.view.WindowManager.LayoutParams.TYPE_APPLICATION_STARTING;
+ import static android.view.WindowManager.LayoutParams.TYPE_WALLPAPER;
++import static android.view.WindowManager.LayoutParams.TYPE_TOAST;
++import static android.view.WindowManager.LayoutParams.isSystemAlertWindowType;
+ 
+ import android.app.AppOpsManager;
+ import android.os.Debug;
+@@ -83,6 +86,7 @@ final class WindowState implements WindowManagerPolicy.WindowState {
+     final int mAppOp;
+     // UserId and appId of the owner. Don't display windows of non-current user.
+     final int mOwnerUid;
++    final boolean mOwnerCanAddInternalSystemWindow;
+     final IWindowId mWindowId;
+     WindowToken mToken;
+     WindowToken mRootToken;
+@@ -108,6 +112,8 @@ final class WindowState implements WindowManagerPolicy.WindowState {
+     boolean mPolicyVisibility = true;
+     boolean mPolicyVisibilityAfterAnim = true;
+     boolean mAppOpVisibility = true;
++    // This is a non-system overlay window that is currently force hidden.
++    private boolean mForceHideNonSystemOverlayWindow;
+     boolean mAppFreezing;
+     boolean mAttachedHidden;    // is our parent window hidden?
+     boolean mWallpaperVisible;  // for wallpaper, what was last vis report?
+@@ -354,6 +360,7 @@ final class WindowState implements WindowManagerPolicy.WindowState {
+         mAppOp = appOp;
+         mToken = token;
+         mOwnerUid = s.mUid;
++        mOwnerCanAddInternalSystemWindow = s.mCanAddInternalSystemWindow;
+         mWindowId = new IWindowId.Stub() {
+             @Override
+             public void registerFocusObserver(IWindowFocusObserver observer) {
+@@ -1180,6 +1187,10 @@ final class WindowState implements WindowManagerPolicy.WindowState {
+             // Being hidden due to app op request.
+             return false;
+         }
++        if (mForceHideNonSystemOverlayWindow) {
++            // This is an alert window that is currently force hidden.
++            return false;
++        }
+         if (mPolicyVisibility && mPolicyVisibilityAfterAnim) {
+             // Already showing.
+             return false;
+@@ -1253,6 +1264,22 @@ final class WindowState implements WindowManagerPolicy.WindowState {
+         return true;
+     }
+ 
++    void setForceHideNonSystemOverlayWindowIfNeeded(boolean forceHide) {
++        if (mOwnerCanAddInternalSystemWindow
++                || (!isSystemAlertWindowType(mAttrs.type) && mAttrs.type != TYPE_TOAST)) {
++            return;
++        }
++        if (mForceHideNonSystemOverlayWindow == forceHide) {
++            return;
++        }
++        mForceHideNonSystemOverlayWindow = forceHide;
++        if (forceHide) {
++            hideLw(true /* doAnimation */, true /* requestAnim */);
++        } else {
++            showLw(true /* doAnimation */, true /* requestAnim */);
++        }
++    }
++
+     public void setAppOpVisibilityLw(boolean state) {
+         if (mAppOpVisibility != state) {
+             mAppOpVisibility = state;
+@@ -1631,6 +1658,17 @@ final class WindowState implements WindowManagerPolicy.WindowState {
+         }
+     }
+ 
++    /**
++     * Returns true if any window added by an application process that if of type
++     * {@link android.view.WindowManager.LayoutParams#TYPE_TOAST} or that requires that requires
++     * {@link android.app.AppOpsManager#OP_SYSTEM_ALERT_WINDOW} permission should be hidden when
++     * this window is visible.
++     */
++    boolean hideNonSystemOverlayWindowsWhenVisible() {
++        return (mAttrs.privateFlags & PRIVATE_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS) != 0
++                && mSession.mCanHideNonSystemOverlayWindows;
++    }
++
+     String makeInputChannelName() {
+         return Integer.toHexString(System.identityHashCode(this))
+             + " " + mAttrs.getTitle();
+diff --git a/services/core/java/com/android/server/wm/WindowStateAnimator.java b/services/core/java/com/android/server/wm/WindowStateAnimator.java
+index ad87567b..0d407600 100644
+--- a/services/core/java/com/android/server/wm/WindowStateAnimator.java
++++ b/services/core/java/com/android/server/wm/WindowStateAnimator.java
+@@ -511,6 +511,7 @@ class WindowStateAnimator {
+             if (WindowManagerService.SHOW_TRANSACTIONS) WindowManagerService.logSurface(mWin,
+                     "HIDE (performLayout)", null);
+             if (mSurfaceControl != null) {
++                mService.updateNonSystemOverlayWindowsVisibilityIfNeeded(mWin, false);                
+                 mSurfaceShown = false;
+                 try {
+                     mSurfaceControl.hide();
+@@ -1849,6 +1850,8 @@ class WindowStateAnimator {
+                 if (mSurfaceControlBlur != null) {
+                     mSurfaceControlBlur.show();
+                 }
++
++                mService.updateNonSystemOverlayWindowsVisibilityIfNeeded(mWin, true);
+                 if (mWin.mTurnOnScreen) {
+                     if (DEBUG_VISIBILITY) Slog.v(TAG,
+                             "Show surface turning screen on: " + mWin);
+-- 
+2.56.1
+

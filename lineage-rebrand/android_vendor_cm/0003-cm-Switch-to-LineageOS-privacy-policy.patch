@@ -1,0 +1,26 @@
+From 5a9dbb8d7d850da2212290cc8cb94db1e645df4e Mon Sep 17 00:00:00 2001
+From: Zhao Wei Liew <zhaoweiliew@gmail.com>
+Date: Tue, 27 Dec 2016 17:02:13 +0800
+Subject: [PATCH 3/3] cm: Switch to LineageOS privacy policy
+
+Change-Id: I883961b172dd832d7bcc3dca8151f6b7c4c36ad3
+---
+ config/common.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config/common.mk b/config/common.mk
+index 2c577ea0..1f746cce 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -288,7 +288,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
+   ro.cm.version=$(CM_VERSION) \
+   ro.cm.releasetype=$(CM_BUILDTYPE) \
+   ro.modversion=$(CM_VERSION) \
+-  ro.cmlegal.url=https://cyngn.com/legal/privacy-policy
++  ro.cmlegal.url=https://lineageos.org/legal
+ 
+ -include vendor/cm-priv/keys/keys.mk
+ 
+-- 
+2.56.1
+
